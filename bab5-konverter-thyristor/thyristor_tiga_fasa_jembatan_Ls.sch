@@ -1,6 +1,6 @@
 <Qucs Schematic 26.2.0>
 <Properties>
-  <View=-80,-20,1460,1040,1,0,0>
+  <View=-80,-20,1650,1040,1,0,0>
   <Grid=10,10,1>
   <DataSet=thyristor_tiga_fasa_jembatan_Ls.dat>
   <DataDisplay=thyristor_tiga_fasa_jembatan_Ls.dpl>
@@ -117,7 +117,7 @@
   <820 290 820 480 "" 0 0 0 "">
 </Wires>
 <Diagrams>
-  <Rect 960 220 460 200 3 #c0c0c0 1 00 1 0 0.02 0.04 1 -600 200 600 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
+  <Rect 1150 220 460 200 3 #c0c0c0 1 00 1 0 0.02 0.04 1 -600 200 600 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
 	<"ngspice/tran.vuv" #0000ff 0 3 0 0 0 0>
 	<"ngspice/tran.vvu" #0000ff 0 3 0 0 0 0>
 	<"ngspice/tran.vvw" #00aa00 0 3 0 0 0 0>
@@ -127,13 +127,13 @@
 	<"ngspice/tran.vo" #ff0000 2 3 0 0 0 0>
   <legend vis="1" x="0" y="0"/>
   </Rect>
-  <Rect 960 480 460 160 3 #c0c0c0 1 00 1 0 0.02 0.04 1 -15 5 15 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
+  <Rect 1150 480 460 160 3 #c0c0c0 1 00 1 0 0.02 0.04 1 -15 5 15 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
 	<"ngspice/tran.iu" #000000 2 3 0 0 0 0>
 	<"ngspice/tran.iv" #0000ff 0 3 0 0 0 0>
 	<"ngspice/tran.iw" #aa00aa 0 3 0 0 0 0>
   <legend vis="1" x="0" y="0"/>
   </Rect>
-  <Rect 960 720 460 160 3 #c0c0c0 1 00 1 0 0.02 0.04 1 -600 200 600 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
+  <Rect 1150 720 460 160 3 #c0c0c0 1 00 1 0 0.02 0.04 1 -600 200 600 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
 	<"ngspice/tran.vt1" #000000 2 3 0 0 0 0>
   <legend vis="1" x="0" y="0"/>
   </Rect>
