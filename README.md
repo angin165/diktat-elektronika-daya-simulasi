@@ -78,6 +78,18 @@ diatur dengan parameter `alpha` (derajat) pada blok SpicePar.
 | `bab5-konverter-thyristor/thyristor_tiga_fasa_semi_A` | Konverter thyristor tiga fasa setengah terkontrol tipe penyearah A (trafo delta-bintang dianggap ideal) | *V*m = 311 V (fasa-netral sekunder), *f* = 50 Hz, *α* = 90°, *L*d = 200 mH, *R* = 20 Ω |
 | `bab5-konverter-thyristor/thyristor_tiga_fasa_semi_B` | Konverter thyristor tiga fasa setengah terkontrol tipe penyearah B dengan dioda freewheeling ke netral (trafo delta-bintang dianggap ideal) | *V*m = 311 V (fasa-netral sekunder), *f* = 50 Hz, *α* = 60°, *L*d = 200 mH, *R* = 20 Ω |
 
+### Bab 6 - Konverter DC-DC (folder `bab6-konverter-dc-dc`)
+
+Sakelar pada rangkaian Bab 6 memakai model MOSFET daya kanal-n `mosfet.lib` (subrangkaian MOSFET, pin D G S,
+model VDMOS ngspice yang sudah memuat dioda body) dan simbol di folder `mosfet`. Biarkan `mosfet.lib` dan folder
+`mosfet` tetap satu folder dengan file `.sch`. Nilai model mewakili MOSFET 100 V kelas umum (resistansi konduksi
+sekitar 35 mΩ), bukan tipe komersial tertentu. Gate digerakkan pulsa 0/12 V terhadap source; faktor kerja `d` dan
+frekuensi penyaklaran `fs` diatur pada blok SpicePar.
+
+| File | Rangkaian | Parameter awal |
+|---|---|---|
+| `bab6-konverter-dc-dc/buck_kontinu` | Konverter buck, mode konduksi kontinu | *E*d = 48 V, *d* = 0,25, *f*s = 20 kHz, *L* = 300 µH, *C* = 100 µF, beban 2,4 Ω |
+
 ## Cara memakai (ringkas)
 
 1. Pasang **Qucs-S** dan **ngspice** (lihat bagian Instalasi).

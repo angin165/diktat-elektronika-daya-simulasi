@@ -1,0 +1,42 @@
+* Konverter DC-DC buck dalam mode konduksi kontinu (Gambar VI.5a, VI.6 dan VI.7)
+* File: buck_kontinu.cir (pasangan dari buck_kontinu.sch)
+* Diktat Elektronika Daya - Bab 6
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   Ed : tegangan DC masukan (V)
+*   d  : faktor kerja (duty ratio) sakelar, 0 < d < 1
+*   fs : frekuensi penyaklaran (Hz)
+*   LF : induktansi (H), CF : kapasitansi filter (F), RO : resistansi beban (ohm)
+.param Ed=48 d=0.25 fs=20k LF=300u CF=100u RO=2.4
+.include mosfet.lib
+
+* Sumber DC masukan; RSD = resistor 0,01 ohm untuk membaca arus masukan id
+V1 ed 0 DC {Ed}
+RSD ed dr 0.01
+* Sakelar S: MOSFET kanal-n (pin D G S); source terhubung ke simpul vd (katoda dioda)
+X1 dr g vd MOSFET
+* Penggerak gate: pulsa 0/12 V terhadap source, lama ON = d/fs, periode 1/fs; RG = resistor gate 10 ohm
+VG gs vd DC 0 PULSE(0 12 0 50n 50n {d/fs-50n} {1/fs})
+RG gs g 10
+* Dioda freewheeling D dari ground ke simpul vd
+D1 0 vd DFAST
+.model DFAST D(IS=1e-9 N=1.5 RS=10m CJO=200p TT=30n BV=200 IBV=1e-6)
+* Induktor L dengan resistansi belitan R = 0,05 ohm; RSL = resistor 0,01 ohm untuk membaca arus induktor iL
+RL vd x 0.05
+L1 x y {LF}
+RSL y vo 0.01
+* Kapasitor filter C dan beban resistif
+C1 vo 0 {CF}
+R1 vo 0 {RO}
+
+.options method=gear
+.tran 0.1u 20m 0 0.1u
+.meas tran Vo_rata AVG v(vo) FROM=18m TO=20m
+.meas tran IL_rata AVG i(L1) FROM=18m TO=20m
+.meas tran IL_maks MAX i(L1) FROM=18m TO=20m
+.meas tran IL_min MIN i(L1) FROM=18m TO=20m
+.meas tran VD_rata AVG v(vd) FROM=18m TO=20m
+.meas tran Vo_pp PP v(vo) FROM=18m TO=20m
+.end
