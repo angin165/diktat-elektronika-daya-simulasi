@@ -9,7 +9,7 @@
 *   f     : frekuensi sumber (Hz)
 *   LD    : induktansi beban (H)
 *   VB    : tegangan sumber DC di sisi beban (V)
-.param alpha=45 f=50 LD=10m VB=150
+.param alpha=60 f=50 LD=50m VB=180
 .include scr.lib
 
 * Sumber 311 V puncak (220 V rms), mengambang antara a dan b

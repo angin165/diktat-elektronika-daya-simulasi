@@ -68,6 +68,8 @@ diatur dengan parameter `alpha` (derajat) pada blok SpicePar.
 | `bab5-konverter-thyristor/thyristor_jembatan_penuh_Io` | Konverter thyristor satu fasa jembatan penuh, beban induktif besar (sumber arus konstan) | *V*m = 311 V, *f* = 50 Hz, *α* = 45°, *I*o = 10 A |
 | `bab5-konverter-thyristor/thyristor_jembatan_penuh_Ls` | Konverter thyristor satu fasa jembatan penuh dengan induktansi sumber | *V*m = 311 V, *f* = 50 Hz, *α* = 45°, *L*s = 10 mH, *I*o = 10 A |
 | `bab5-konverter-thyristor/thyristor_jembatan_penuh_diskontinu` | Konverter thyristor satu fasa jembatan penuh dalam mode diskontinu (beban L dan sumber DC) | *V*m = 311 V, *f* = 50 Hz, *α* = 60°, *L*d = 50 mH, *V*B = 180 V |
+| `bab5-konverter-thyristor/thyristor_semi_4T_DF` | Konverter thyristor satu fasa setengah terkontrol: 4 thyristor dan dioda freewheeling | *V*m = 311 V, *f* = 50 Hz, *α* = 60°, *L*d = 200 mH, *R* = 10 Ω |
+| `bab5-konverter-thyristor/thyristor_semi_2T2D` | Konverter thyristor satu fasa setengah terkontrol: 2 thyristor dan 2 dioda | *V*m = 311 V, *f* = 50 Hz, *α* = 60°, *L*d = 200 mH, *R* = 10 Ω |
 
 ## Cara memakai (ringkas)
 
