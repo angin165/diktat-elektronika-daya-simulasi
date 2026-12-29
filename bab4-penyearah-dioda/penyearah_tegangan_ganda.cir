@@ -1,0 +1,45 @@
+* Penyearah tegangan ganda (jembatan penuh dengan sakelar S)
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak sumber (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   LS : induktansi sumber (H)
+*   CD : kapasitor Cd1 = Cd2 (F), RL : resistansi beban (ohm)
+*   RSW = sakelar S tertutup (1 mohm); S terbuka: beri tanda * di awal baris RSW
+.param VM=311 F=50 LS=1m CD=1000u RL=1k
+
+* Simpul: x, b = terminal sumber, a = titik tengah D1-D2, m = titik tengah Cd1-Cd2
+*         o = rel positif, 0 = rel negatif
+VS  x b SIN(0 {VM} {F})
+L2  x a {LS}
+* R5 sejajar L2: resistor bantu simulasi, meredam osilasi numerik saat dioda padam
+R5  x a 1k
+VD1 a a1 0
+D1  a1 o DGEN
+VD2 0 d2 0
+D2  d2 a DGEN
+* R4 sejajar D2: resistor bantu simulasi, memberi acuan tegangan bagi sumber yang mengambang
+R4  a 0 1MEG
+VD3 b b1 0
+D3  b1 o DGEN
+VD4 0 d4 0
+D4  d4 b DGEN
+CD1 o m {CD}
+CD2 m 0 {CD}
+* RSW = sakelar S
+RSW a m 1m
+R1  o 0 {RL}
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=2000 IBV=1e-6)
+.tran 10u 500m 0 10u
+.meas tran Vo_rata AVG v(o) FROM=480m TO=500m
+.meas tran Vo_maks MAX v(o) FROM=480m TO=500m
+.meas tran Vo_min  MIN v(o) FROM=480m TO=500m
+.meas tran Vcd2_rata AVG v(m) FROM=480m TO=500m
+.meas tran Is_maks MAX i(VS) FROM=480m TO=500m
+.meas tran ID1_rms RMS i(VD1) FROM=480m TO=500m
+.meas tran ID3_rata AVG i(VD3) FROM=480m TO=500m
+.meas tran ID4_rata AVG i(VD4) FROM=480m TO=500m
+.end

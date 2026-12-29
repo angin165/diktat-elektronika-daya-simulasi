@@ -1,0 +1,57 @@
+<Qucs Schematic 26.2.0>
+<Properties>
+  <View=-60,-60,1200,760,1,0,0>
+  <Grid=10,10,1>
+  <DataSet=thyristor_setengah_gelombang_R.dat>
+  <DataDisplay=thyristor_setengah_gelombang_R.dpl>
+  <OpenDisplay=0>
+  <Script=thyristor_setengah_gelombang_R.m>
+  <RunScript=0>
+  <showFrame=0>
+  <FrameText0=Konverter thyristor setengah gelombang beban R>
+  <FrameText1=Drawn By:>
+  <FrameText2=Date:>
+  <FrameText3=Revision:>
+</Properties>
+<Symbol>
+</Symbol>
+<Components>
+  <SpicePar SpicePar1 1 380 330 -28 15 0 0 "alpha=60" 1 "f=50" 1>
+  <SpiceOptions SpiceOptions1 1 380 440 -30 18 0 0 "DEVICE" 0 "METHOD=gear" 1>
+  <S4Q_V V1 1 60 230 27 -16 0 1 "DC 0 sin(0 311 {f} 0 0)" 1 "" 0 "" 0 "" 0 "" 0>
+  <SpLib X1 1 160 120 -20 -50 0 1 "scr.lib" 0 "SCR" 1 "auto" 0 "" 0 "" 0>
+  <S4Q_I IG 1 210 180 -26 18 0 0 "DC 0 PULSE(0 50m {alpha/360/f} 1u 1u 50u {1/f})" 1 "" 0 "" 0 "" 0 "" 0>
+  <R R1 1 560 170 15 -26 0 1 "100" 1 "26.85" 0 "0.0" 0 "0.0" 0 "26.85" 0 "US" 0>
+  <GND * 5 60 280 0 0 0 0>
+  <GND * 5 560 220 0 0 0 0>
+  <.TR TR1 1 40 330 0 50 0 0 "lin" 1 "0" 1 "100ms" 1 "10001" 1 "Trapezoidal" 0 "2" 0 "1 ns" 0 "1e-16" 0 "150" 0 "0.001" 0 "1 pA" 0 "1 uV" 0 "26.85" 0 "1e-3" 0 "1e-6" 0 "1" 0 "CroutLU" 0 "no" 0 "yes" 0 "0" 0>
+  <NutmegEq NutmegEq1 1 600 330 -30 18 0 0 "ALL" 1 "io=v(vo)/100" 1>
+</Components>
+<Wires>
+  <60 260 60 280 "" 0 0 0 "">
+  <60 200 60 120 "" 0 0 0 "">
+  <60 120 130 120 "" 0 0 0 "">
+  <190 120 240 120 "" 0 0 0 "">
+  <240 120 560 120 "" 0 0 0 "">
+  <560 120 560 140 "" 0 0 0 "">
+  <560 200 560 220 "" 0 0 0 "">
+  <180 150 180 180 "" 0 0 0 "">
+  <240 180 240 120 "" 0 0 0 "">
+  <60 120 60 120 "vs" 30 90 0 "">
+  <560 120 560 120 "vo" 570 90 0 "">
+  <180 180 180 180 "g" 150 190 0 "">
+</Wires>
+<Diagrams>
+  <Rect 680 -20 460 200 3 #c0c0c0 1 00 1 0 0.01 0.04 1 -350 100 350 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
+	<"ngspice/tran.v(vs)" #0000ff 0 3 0 0 0 0>
+	<"ngspice/tran.v(vo)" #ff0000 2 3 0 0 0 0>
+  <legend vis="1" x="0" y="0"/>
+  </Rect>
+  <Rect 680 260 460 140 3 #c0c0c0 1 00 1 0 0.01 0.04 1 -0.5 1 3.5 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
+	<"ngspice/tran.io" #ff0000 2 3 0 0 0 0>
+  <legend vis="1" x="0" y="0"/>
+  </Rect>
+</Diagrams>
+<Paintings>
+  <Text 60 560 12 #000000 0 "Konverter thyristor satu fasa setengah gelombang beban R (Gambar V.1)\nSumber 311 V puncak (220 V rms), f = 50 Hz, R = 100 ohm\nSpicePar1: alpha = sudut penyalaan (derajat), f = frekuensi sumber (Hz)\nX1 = thyristor (SPICE library device: berkas scr.lib, subrangkaian SCR, pin A G K; simbol scr/SCR.sym)\nIG = sumber arus gate: pulsa 50 mA selama 50 us, mulai pada t = alpha/(360 f) setiap periode\nSpiceOptions1 (.OPTIONS): METHOD = gear, metode integrasi Gear agar simulasi stabil\nio = arus beban (v(vo)/R). Simpan scr.lib dan folder scr di folder yang sama dengan skema ini\nKlik dua kali komponen untuk mengubah nilainya\n(c) 2026 Arwindra Rizqiawan, CC BY-NC 4.0">
+</Paintings>

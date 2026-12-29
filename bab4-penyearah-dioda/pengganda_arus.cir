@@ -1,0 +1,38 @@
+* Penyearah pengganda arus (current doubler)
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak sumber (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   LA : induktor La = Lb (H),  RW : resistansi belitan La dan Lb (ohm)
+*   LL : induktor L di sisi beban (H),  RL : beban (ohm)
+.param VM=311 F=50 LA=2 RW=4 LL=0.1 RL=100
+
+* Simpul: a, b = terminal sumber, p = katoda D1 dan D2, o = keluaran, 0 = rel negatif
+VS  a b SIN(0 {VM} {F})
+VD1 a a1 0
+D1  a1 p DGEN
+VD2 b b1 0
+D2  b1 p DGEN
+* RA1, RB1 = resistansi belitan La dan Lb. Tanpa resistansi ini pembagian arus
+* antara La dan Lb tidak tertentu pada rangkaian ideal (bergantung kondisi awal).
+LA1 a ra {LA}
+RA1 ra 0 {RW}
+LB1 b rb {LA}
+RB1 rb 0 {RW}
+L1  p o {LL}
+R1  o 0 {RL}
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=2000 IBV=1e-6)
+.tran 10u 3 0 10u
+.meas tran Vo_rata AVG v(o) FROM=2.98 TO=3
+.meas tran Io_rata AVG i(L1) FROM=2.98 TO=3
+.meas tran Is_rms  RMS i(VS) FROM=2.98 TO=3
+.meas tran Is_rata AVG i(VS) FROM=2.98 TO=3
+.meas tran ILa_rata AVG i(LA1) FROM=2.98 TO=3
+.meas tran ILb_rata AVG i(LB1) FROM=2.98 TO=3
+.meas tran ID1_rata AVG i(VD1) FROM=2.98 TO=3
+.meas tran Io_min MIN i(L1) FROM=2.98 TO=3
+.meas tran Io_maks MAX i(L1) FROM=2.98 TO=3
+.end

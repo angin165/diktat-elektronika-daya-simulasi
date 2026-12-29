@@ -1,0 +1,48 @@
+* Penyearah satu fasa cabang tengah (center tap), beban resistif
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak sumber/primer (V) -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   N  : rasio belitan N2/N1 (setiap setengah belitan sekunder terhadap primer)
+*   RL : resistansi beban (ohm)
+.param VM=311 F=50 N=1 RL=100
+* Model trafo: tiga induktor terkopel. Induktansi besar (arus magnetisasi kecil)
+* dan koefisien kopling mendekati 1 (induktansi bocor kecil), mendekati trafo ideal.
+.param LM=100 KC=0.99999
+
+* Struktur trafo sama dengan komponen TransformerPS1S2 di pustaka Qucs-S
+* (resistansi belitan RP, RS1, RS2 dibuat sangat kecil).
+.param RW=1m
+* Simpul: s = primer, a dan b = ujung sekunder, 0 = cabang tengah, o = keluaran
+VS   s 0 SIN(0 {VM} {F})
+RP   s p1 {RW}
+LP   p1 0 {LM}
+RS1  a a2 {RW}
+LS1  a2 0 {LM*N*N}
+LS2  0 b2 {LM*N*N}
+RS2  b2 b {RW}
+K1   LP  LS1 {KC}
+K2   LP  LS2 {KC}
+K3   LS1 LS2 {KC}
+* Sumber 0 V hanya sebagai pengukur arus dioda: i(VD1), i(VD2)
+VD1  a a1 0
+D1   a1 o DGEN
+VD2  b b1 0
+D2   b1 o DGEN
+R1   o 0 {RL}
+
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=1000 IBV=1e-6)
+
+.tran 10u 100m 0 10u
+
+* Nilai pada periode terakhir (80-100 ms)
+.meas tran Vo_rata AVG v(o)    FROM=80m TO=100m
+.meas tran ID1_rata AVG i(VD1) FROM=80m TO=100m
+.meas tran ID1_rms  RMS i(VD1) FROM=80m TO=100m
+.meas tran Is_rms   RMS i(VS)  FROM=80m TO=100m
+
+* Grafik yang disarankan: v(s), v(o), arus sumber -i(VS), i(VD1), i(VD2)
+.end

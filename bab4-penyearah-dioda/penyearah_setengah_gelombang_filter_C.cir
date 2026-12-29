@@ -1,0 +1,31 @@
+* Penyearah setengah gelombang dengan filter kapasitor
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak sumber (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   RS : resistansi sumber/kabel (ohm), membatasi lonjakan arus pengisian
+*   CF : kapasitor filter (F)
+*   RL : resistansi beban (ohm)
+.param VM=311 F=50 RS=1 CF=100u RL=1k
+
+* Simpul: s = sumber, a = anoda D1, o = keluaran
+VS  s 0 SIN(0 {VM} {F})
+R3  s a {RS}
+D1  a o DGEN
+C1  o 0 {CF}
+R1  o 0 {RL}
+
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=1000 IBV=1e-6)
+
+.tran 10u 100m 0 10u
+
+* Nilai pada periode terakhir (80-100 ms)
+.meas tran Vo_rata AVG v(o)    FROM=80m TO=100m
+.meas tran Vo_maks MAX v(o)    FROM=80m TO=100m
+.meas tran Vo_min  MIN v(o)    FROM=80m TO=100m
+
+* Grafik yang disarankan: v(s), v(o), arus sumber -i(VS)
+.end

@@ -1,0 +1,43 @@
+* Penyearah satu fasa jembatan penuh dengan filter kapasitor: pengaruh induktansi sumber
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak sumber (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   LS : induktansi sumber (H)
+*   RS : resistansi sumber/kabel (ohm)
+*   CF : kapasitor filter (F)
+*   RL : resistansi beban (ohm)
+.param VM=311 F=50 LS=50u RS=0.1 CF=2200u RL=20
+
+* Simpul: x, b = terminal sumber (mengambang), m = antara LS dan RS,
+* a = masukan jembatan, o = rel positif, 0 = rel negatif
+VS  x b SIN(0 {VM} {F})
+L2  x m {LS}
+* R5 sejajar L2: resistor bantu simulasi, meredam osilasi numerik saat dioda padam
+R5  x m 1k
+R3  m a {RS}
+VD1 a a1 0
+D1  a1 o DGEN
+VD2 0 d2 0
+D2  d2 a DGEN
+VD3 b b1 0
+D3  b1 o DGEN
+VD4 0 d4 0
+D4  d4 b DGEN
+* R4 sejajar D4: resistor bantu simulasi, memberi acuan tegangan bagi sumber yang mengambang
+R4  b 0 1MEG
+C1  o 0 {CF}
+R1  o 0 {RL}
+
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=1000 IBV=1e-6)
+.tran 10u 500m 0 10u
+.meas tran Vo_rata AVG v(o) FROM=480m TO=500m
+.meas tran Vo_maks MAX v(o) FROM=480m TO=500m
+.meas tran Vo_min  MIN v(o) FROM=480m TO=500m
+.meas tran Is_maks MAX i(VS) FROM=480m TO=500m
+.meas tran Is_rms  RMS i(VS) FROM=480m TO=500m
+.meas tran Is_min  MIN i(VS) FROM=480m TO=500m
+.end

@@ -1,0 +1,37 @@
+* Penyearah setengah gelombang dengan induktansi sumber dan beban arus
+* (komutasi dioda) - Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak sumber (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   LS : induktansi sumber (H)
+*   IO : arus beban konstan (A), mewakili beban sangat induktif
+.param VM=311 F=50 LS=50m IO=2
+
+* Simpul: s = sumber, d = anoda D1 (setelah LS), o = keluaran
+VS  s 0 SIN(0 {VM} {F})
+L1  s d {LS}
+* Resistor bantu simulasi, pengaruhnya pada hasil dapat diabaikan:
+*   R3 sejajar L1 meredam osilasi numerik L1 dengan kapasitansi dioda
+*   R2 sejajar D1 = kebocoran dioda
+R3  s d 10k
+D1  d o DGEN
+R2  d o 1MEG
+* Dioda freewheeling: anoda ke ground, katoda ke keluaran
+D2  0 o DGEN
+* Beban arus: arus IO mengalir dari simpul o ke ground melalui beban
+IO  o 0 DC {IO}
+
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=1000 IBV=1e-6)
+
+.tran 10u 100m 0 10u
+
+* Nilai pada periode terakhir (80-100 ms)
+.meas tran Vo_rata AVG v(o)    FROM=80m TO=100m
+.meas tran Vo_min  MIN v(o)    FROM=80m TO=100m
+
+* Grafik yang disarankan: v(s), v(o), arus sumber -i(VS)
+* Sudut komutasi teori: cos(mu) = 1 - 2*pi*F*LS*IO/VM
+.end

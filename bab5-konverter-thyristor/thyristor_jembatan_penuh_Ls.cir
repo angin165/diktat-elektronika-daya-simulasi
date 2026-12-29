@@ -1,0 +1,47 @@
+* Konverter thyristor satu fasa jembatan penuh dengan beban induktif besar dan induktansi sumber (Gambar V.15)
+* File: thyristor_jembatan_penuh_Ls.cir (pasangan dari thyristor_jembatan_penuh_Ls.sch)
+* Diktat Elektronika Daya - Bab 5
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat)
+*   f     : frekuensi sumber (Hz)
+*   LS    : induktansi sumber (H)
+*   IO    : arus beban konstan (A)
+.param alpha=45 f=50 LS=10m IO=10
+.include scr.lib
+
+* Sumber 311 V puncak (220 V rms), mengambang antara vs dan b
+V1 vs b DC 0 sin(0 311 {f} 0 0)
+* Induktansi sumber
+L1 vs a {LS}
+* Resistor bantu simulasi 10 kohm sejajar Ls: meredam osilasi numerik saat komutasi agar
+* simulasi tidak gagal konvergen; arus yang melewatinya hanya puluhan mA (tidak memengaruhi hasil).
+RP vs a 10k
+* Rel negatif keluaran = ground; rel positif keluaran = vo
+* Thyristor: pin A G K
+X1 a g1 vo SCR
+X3 b g3 vo SCR
+X2 0 g2 a SCR
+X4 0 g4 b SCR
+* Sumber arus gate (dari katoda ke gate), pulsa 50 mA selama 50 us
+*   T1 dan T4 pada t = alpha/(360 f); T2 dan T3 setengah periode kemudian
+IG1 vo g1 DC 0 PULSE(0 50m {alpha/360/f} 1u 1u 50u {1/f})
+IG4 b g4 DC 0 PULSE(0 50m {alpha/360/f} 1u 1u 50u {1/f})
+IG3 vo g3 DC 0 PULSE(0 50m {(alpha+180)/360/f} 1u 1u 50u {1/f})
+IG2 a g2 DC 0 PULSE(0 50m {(alpha+180)/360/f} 1u 1u 50u {1/f})
+* Beban induktif besar dimodelkan sebagai sumber arus konstan Io (dari vo ke ground).
+* Arus mulai mengalir pada penyalaan pertama (t = alpha/(360 f)) agar rangkaian
+* memiliki jalur arus sejak awal simulasi; arus dinaikkan selama 1 ms agar tidak timbul
+* lonjakan tegangan saat awal (tidak memengaruhi keadaan tunak).
+IO1 vo 0 DC 0 PULSE(0 {IO} {alpha/360/f+20u} 1m 1m 10 20)
+* Resistor bantu simulasi: acuan tegangan bagi sumber yang mengambang
+R4 b 0 1MEG
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+.tran 10u 100m
+.meas tran Vo_rata AVG v(vo) FROM=80m TO=100m
+.meas tran Is_rms RMS i(L1) FROM=80m TO=100m
+.end

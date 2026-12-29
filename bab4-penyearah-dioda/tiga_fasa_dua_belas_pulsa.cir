@@ -1,0 +1,91 @@
+* Penyearah 12 pulsa hubungan seri: jembatan 1 dari sekunder delta, jembatan 2 dari sekunder bintang, beban RL
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak fasa ke netral sumber (V) -> 380 V rms fasa-fasa
+*   F  : frekuensi sumber (Hz)
+*   ND : rasio belitan sekunder delta terhadap primer (220/380 -> 220 V rms fasa-fasa jembatan 1)
+*   NY : rasio belitan sekunder bintang terhadap primer (127/380 -> 220 V rms fasa-fasa jembatan 2)
+*   RL : resistansi beban (ohm),  LL : induktansi beban (H)
+.param VM=311 F=50 ND={220/380} NY={220/380/sqrt(3)} RL=100 LL=1
+* Model trafo: setiap belitan sekunder dimodelkan dengan satu induktansi bersama (dua induktor terkopel):
+* belitan primernya sendiri dipasang pada tegangan fasa-fasa primer (primer delta).
+* KC = koefisien kopling; KC = 0,9999999 memberi induktansi bocor kecil (mendekati trafo ideal).
+* Coba KC = 0,99999: induktansi bocor 100 kali lebih besar, terjadi komutasi bertumpuk (overlap).
+.param LP=1000 KC=0.9999999
+
+* Sumber tiga fasa terhubung bintang, netral = ground
+VU  u 0 SIN(0 {VM} {F} 0 0 0)
+VV  v 0 SIN(0 {VM} {F} 0 0 -120)
+VW  w 0 SIN(0 {VM} {F} 0 0 -240)
+* Pengukur arus 0,01 ohm pada saluran u: RDU = arus primer trafo sekunder delta (ir),
+* RYU = arus primer trafo sekunder bintang (ix); arus saluran u total iu = ir + ix
+RDU u ud 0.01
+RYU u uy 0.01
+* Primer delta untuk sekunder delta: kaki A di u-v, kaki B di v-w, kaki C di w-u
+LPDA ud v {LP}
+LPDB v  w {LP}
+LPDC w  ud {LP}
+* Primer delta untuk sekunder bintang
+LPYA uy v {LP}
+LPYB v  w {LP}
+LPYC w  uy {LP}
+* Sekunder delta (r, s, t): belitan kaki A di r-s, kaki B di s-t, kaki C di t-r
+LDA r s {LP*ND*ND}
+LDB s t {LP*ND*ND}
+LDC t r {LP*ND*ND}
+* Sekunder bintang (x, y, z), titik bintang n
+LYA x n {LP*NY*NY}
+LYB y n {LP*NY*NY}
+LYC z n {LP*NY*NY}
+KDA LPDA LDA {KC}
+KDB LPDB LDB {KC}
+KDC LPDC LDC {KC}
+KYA LPYA LYA {KC}
+KYB LPYB LYB {KC}
+KYC LPYC LYC {KC}
+* Jembatan 1 (dari sekunder delta): rel p1 dan n1
+D11 r p1 DGEN
+D13 s p1 DGEN
+D15 t p1 DGEN
+D14 n1 r DGEN
+D16 n1 s DGEN
+D12 n1 t DGEN
+* Jembatan 2 (dari sekunder bintang): rel n1 dan n2; hubungan seri: rel negatif jembatan 1 = rel positif jembatan 2 (n1)
+D21 x n1 DGEN
+D23 y n1 DGEN
+D25 z n1 DGEN
+D24 n2 x DGEN
+D26 n2 y DGEN
+D22 n2 z DGEN
+* RD.. = 10 kohm sejajar dioda: resistor bantu simulasi, meredam osilasi numerik
+RD11 r p1 10k
+RD13 s p1 10k
+RD15 t p1 10k
+RD14 n1 r 10k
+RD16 n1 s 10k
+RD12 n1 t 10k
+RD21 x n1 10k
+RD23 y n1 10k
+RD25 z n1 10k
+RD24 n2 x 10k
+RD26 n2 y 10k
+RD22 n2 z 10k
+L1  p1 q {LL}
+* R3 sejajar L1: resistor bantu simulasi
+R3  p1 q 10k
+R1  q n2 {RL}
+* Rel negatif keluaran (n2) dihubungkan ke ground (RG = 1 mohm)
+RG  n2 0 1m
+EVO vo 0 p1 n2 1
+
+* Dioda generik dengan RS = 0,1 ohm dan CJO = 1 nF (stabil secara numerik)
+.model DGEN D(IS=1e-9 N=1.8 RS=0.1 CJO=1n BV=1000 IBV=1e-6)
+* Metode integrasi Gear: menghindari osilasi numerik saat komutasi dioda
+.options method=gear
+* uic: simulasi dimulai tanpa menghitung titik kerja DC (belitan primer menghubung-singkat sumber pada DC)
+.tran 10u 600m 0 10u uic
+.meas tran Vo_rata AVG v(vo) FROM=580m TO=600m
+.end

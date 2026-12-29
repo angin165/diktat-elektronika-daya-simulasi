@@ -1,0 +1,73 @@
+* Penyearah tiga fasa setengah gelombang dengan transformator zig-zag, beban RL
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak fasa ke netral sumber (V) -> 380 V rms fasa-fasa
+*   F  : frekuensi sumber (Hz)
+*   NS : rasio belitan satu segmen sekunder terhadap primer (1/3 -> tegangan fasa sekunder 220 V rms)
+*   RL : resistansi beban (ohm),  LL : induktansi beban (H)
+.param VM=311 F=50 NS={1/3} RL=100 LL=1
+* Model trafo: setiap kaki inti = satu belitan primer + dua segmen sekunder (tiga induktor terkopel).
+* Induktansi besar (arus magnetisasi kecil) dan kopling mendekati 1, mendekati trafo ideal.
+.param LP=1000 KC=0.99999
+
+* Sumber tiga fasa terhubung bintang, netral = ground
+VR  r 0 SIN(0 {VM} {F} 0 0 0)
+VS  s 0 SIN(0 {VM} {F} 0 0 -120)
+VT  t 0 SIN(0 {VM} {F} 0 0 -240)
+* RLR = resistansi pengukur arus saluran R (0,01 ohm)
+RLR r r1 0.01
+* Primer terhubung delta: kaki A di antara R-S, kaki B di antara S-T, kaki C di antara T-R
+LPA r1 s  {LP}
+LPB s  t  {LP}
+LPC t  r1 {LP}
+* Sekunder zig-zag. Titik bintang sekunder = n.
+* Fasa u: segmen A1 (kaki A, searah) lalu segmen B2 (kaki B, terbalik)
+* Fasa v: segmen B1 (kaki B) lalu C2 (kaki C, terbalik); fasa w: C1 (kaki C) lalu A2 (kaki A, terbalik)
+* Ujung bertanda titik (dot) = simpul pertama setiap induktor.
+LA1 x n {LP*NS*NS}
+LB2 x ua {LP*NS*NS}
+LB1 y n {LP*NS*NS}
+LC2 y va {LP*NS*NS}
+LC1 z n {LP*NS*NS}
+LA2 z wa {LP*NS*NS}
+KA1 LPA LA1 {KC}
+KA2 LPA LA2 {KC}
+KA3 LA1 LA2 {KC}
+KB1 LPB LB1 {KC}
+KB2 LPB LB2 {KC}
+KB3 LB1 LB2 {KC}
+KC1 LPC LC1 {KC}
+KC2 LPC LC2 {KC}
+KC3 LC1 LC2 {KC}
+* RSU, RSV, RSW = resistansi pengukur arus fasa sekunder (0,01 ohm)
+RSU ua u 0.01
+RSV va v 0.01
+RSW wa w 0.01
+D1  u o DGEN
+D2  v o DGEN
+D3  w o DGEN
+* RDA, RDB, RDC = 10 kohm sejajar dioda: resistor bantu simulasi, meredam osilasi numerik
+RDA u o 10k
+RDB v o 10k
+RDC w o 10k
+L1  o q {LL}
+* R3 sejajar L1: resistor bantu simulasi
+R3  o q 10k
+R1  q n {RL}
+* RN = 1 Mohm: resistor bantu simulasi, memberi acuan tegangan bagi sekunder yang mengambang
+RN  n 0 1MEG
+* RX, RY, RZ = 1 Mohm: resistor bantu simulasi, memberi jalur DC ke ground bagi titik sambung dua segmen
+RX  x 0 1MEG
+RY  y 0 1MEG
+RZ  z 0 1MEG
+EVO vo 0 o n 1
+
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=1000 IBV=1e-6)
+* uic: simulasi dimulai dari kondisi awal nol (tanpa analisis titik kerja DC),
+* karena loop induktor primer delta tidak memiliki solusi DC tunggal
+.tran 10u 600m 0 10u uic
+.meas tran Vo_rata AVG v(vo) FROM=580m TO=600m
+.end

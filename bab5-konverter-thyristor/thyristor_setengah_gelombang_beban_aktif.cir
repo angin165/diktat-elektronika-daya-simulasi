@@ -1,0 +1,30 @@
+* Konverter thyristor satu fasa setengah gelombang dengan beban aktif L-baterai (Gambar V.7)
+* File: thyristor_setengah_gelombang_beban_aktif.cir (pasangan dari thyristor_setengah_gelombang_beban_aktif.sch)
+* Diktat Elektronika Daya - Bab 5
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat)
+*   f     : frekuensi sumber (Hz)
+*   LB    : induktansi beban (H)
+*   VB    : tegangan baterai Vo (V)
+.param alpha=60 f=50 LB=50m VB=100
+.include scr.lib
+
+* Sumber 311 V puncak (220 V rms)
+V1 vs 0 DC 0 sin(0 311 {f} 0 0)
+* Thyristor: pin A G K
+X1 vs g vd SCR
+* Sumber arus gate (dari katoda ke gate): pulsa 50 mA selama 50 us pada t = alpha/(360 f)
+IG vd g DC 0 PULSE(0 50m {alpha/360/f} 1u 1u 50u {1/f})
+* Beban aktif: induktor L1 seri baterai VB (kutub + di vo)
+L1 vd vo {LB}
+VB vo 0 DC {VB}
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+.tran 10u 100m
+.meas tran Vd_rata AVG v(vd) FROM=80m TO=100m
+.meas tran Io_rata AVG i(L1) FROM=80m TO=100m
+.end

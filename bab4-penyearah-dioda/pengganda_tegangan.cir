@@ -1,0 +1,39 @@
+* Pengganda tegangan setengah gelombang
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak primer (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   CC : kapasitor C1 = C2 (F),  RL : resistansi beban (ohm)
+*   N  : rasio belitan sekunder/primer
+.param VM=311 F=50 N=1 CC=100u RL=10k
+* Model trafo sama dengan komponen TransformerPS1S2 di pustaka Qucs-S: tiga induktor
+* terkopel (primer, dua setengah belitan sekunder). Cabang tengah sekunder tidak dipakai,
+* sehingga setiap setengah belitan = N/2 dan induktansinya LM*(N/2)^2.
+.param LM=100 KC=0.99999 RW=1m
+
+* Simpul: p = primer, s = ujung atas sekunder, ct = cabang tengah (tidak dipakai),
+*         c = titik C1-D1-D2, o = keluaran, 0 = ujung bawah sekunder dan ground
+VS   p 0 SIN(0 {VM} {F})
+RP   p p1 {RW}
+LP   p1 0 {LM}
+RS1  s s2 {RW}
+LS1  s2 ct {LM*N*N/4}
+LS2  ct b2 {LM*N*N/4}
+RS2  b2 0 {RW}
+K1   LP  LS1 {KC}
+K2   LP  LS2 {KC}
+K3   LS1 LS2 {KC}
+C1  s c {CC}
+D1  0 c DGEN
+D2  c o DGEN
+C2  o 0 {CC}
+R1  o 0 {RL}
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=2000 IBV=1e-6)
+.tran 10u 500m 0 10u
+.meas tran Vo_rata AVG v(o) FROM=480m TO=500m
+.meas tran Vo_maks MAX v(o) FROM=480m TO=500m
+.meas tran Vo_min  MIN v(o) FROM=480m TO=500m
+.end

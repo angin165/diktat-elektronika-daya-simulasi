@@ -1,0 +1,41 @@
+* Penyearah tiga fasa setengah gelombang dengan induktansi sumber (komutasi)
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak fasa ke netral (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   LS : induktansi sumber setiap fasa (H)
+*   IO : arus beban konstan (A)
+.param VM=311 F=50 LS=50m IO=2
+
+* Sumber tiga fasa terhubung bintang (mewakili belitan sekunder trafo), netral = ground
+* SIN(offset amplitudo frekuensi tunda redaman fasa); fasa dalam derajat
+VU  u 0 SIN(0 {VM} {F} 0 0 0)
+VV  v 0 SIN(0 {VM} {F} 0 0 -120)
+VW  w 0 SIN(0 {VM} {F} 0 0 -240)
+* Simpul: u, v, w = fasa, ua, va, wa = anoda dioda (setelah LS), o = keluaran
+LU  u ua {LS}
+LV  v va {LS}
+LW  w wa {LS}
+* R4-R6 sejajar LS: resistor bantu simulasi, meredam osilasi numerik saat dioda padam
+R4  u ua 10k
+R5  v va 10k
+R6  w wa 10k
+VD1 ua u1 0
+D1  u1 o DGEN
+VD2 va v1 0
+D2  v1 o DGEN
+VD3 wa w1 0
+D3  w1 o DGEN
+* Beban arus: arus IO mengalir dari simpul o ke netral melalui beban
+IO  o 0 DC {IO}
+
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=1000 IBV=1e-6)
+.tran 10u 100m 0 10u
+.meas tran Vo_rata AVG v(o) FROM=80m TO=100m
+.meas tran Vo_min  MIN v(o) FROM=80m TO=100m
+.meas tran ID1_rata AVG i(VD1) FROM=80m TO=100m
+* Teori: Vo = 3*sqrt(3)*VM/(2*pi) - 3*F*LS*IO ;  cos(mu) = 1 - 2*(2*pi*F)*LS*IO/(sqrt(3)*VM)
+.end

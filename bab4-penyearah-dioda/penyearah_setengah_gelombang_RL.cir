@@ -1,0 +1,39 @@
+* Penyearah setengah gelombang dengan beban RL
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak sumber (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   RL : resistansi beban (ohm)
+*   LL : induktansi beban (H)
+.param VM=311 F=50 RL=100 LL=0.3
+
+* Simpul: s = sumber (anoda), o = keluaran (katoda), r = antara L dan R
+VS  s 0 SIN(0 {VM} {F})
+D1  s o DGEN
+* Resistor paralel dioda: mewakili kebocoran dioda dan meredam osilasi
+* numerik (dioda padam + induktor) - pengaruhnya pada gelombang diabaikan
+R2  s o 1MEG
+L1  o r {LL}
+* R3 sejajar L1: resistor bantu simulasi, meredam osilasi numerik saat D1 padam
+R3  o r 10k
+R1  r 0 {RL}
+
+* Model dioda generik (bukan model dioda komersial tertentu)
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=1000 IBV=1e-6)
+
+* Metode integrasi Gear menghindari osilasi numerik saat dioda padam
+.options method=gear
+
+* Analisis transien: 5 periode, langkah maksimum 10 us
+.tran 10u 100m 0 10u
+
+* Nilai pada periode terakhir (80-100 ms)
+.meas tran Vo_rata AVG v(o)   FROM=80m TO=100m
+.meas tran Io_rata AVG i(VS)  FROM=80m TO=100m
+.meas tran Vo_min  MIN v(o)   FROM=80m TO=100m
+
+* Grafik yang disarankan: v(s), v(o), dan arus beban v(r)/RL
+.end

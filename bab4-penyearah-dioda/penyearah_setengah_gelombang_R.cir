@@ -1,0 +1,29 @@
+* Penyearah setengah gelombang dengan beban resistif
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak sumber (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   RL : resistansi beban (ohm)
+.param VM=311 F=50 RL=100
+
+* Simpul:  s = sisi sumber (anoda dioda), o = keluaran (katoda dioda)
+VS  s 0 SIN(0 {VM} {F})
+D1  s o DGEN
+R1  o 0 {RL}
+
+* Model dioda generik (bukan model dioda komersial tertentu)
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 BV=1000 IBV=1e-6)
+
+* Analisis transien: 3 periode sumber, langkah maksimum 10 us
+.tran 10u 60m 0 10u
+
+* Nilai rata-rata tegangan dan arus keluaran pada periode terakhir
+.meas tran Vo_rata AVG v(o)      FROM=40m TO=60m
+.meas tran Io_rata AVG i(VS)     FROM=40m TO=60m
+.meas tran Vo_rms  RMS v(o)      FROM=40m TO=60m
+
+* Grafik yang disarankan: v(s), v(o), dan arus beban v(o)/RL
+.end

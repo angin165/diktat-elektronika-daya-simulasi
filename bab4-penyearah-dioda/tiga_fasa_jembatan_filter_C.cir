@@ -1,0 +1,49 @@
+* Penyearah tiga fasa jembatan penuh dengan filter LC di sisi DC
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak fasa ke netral (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi (Hz),  RS : resistansi sumber per fasa (ohm)
+*   LO : induktansi beban (sisi DC, sebelum kapasitor) (H)
+*   CF : kapasitor filter (F),  RL : resistansi beban (ohm)
+.param VM=311 F=50 RS=0.01 LO=0.1m CF=2200u RL=20
+
+* Sumber tiga fasa terhubung bintang, netral = ground
+* SIN(offset amplitudo frekuensi tunda redaman fasa); fasa dalam derajat
+VU  u 0 SIN(0 {VM} {F} 0 0 0)
+VV  v 0 SIN(0 {VM} {F} 0 0 -120)
+VW  w 0 SIN(0 {VM} {F} 0 0 -240)
+RSU u ua {RS}
+RSV v va {RS}
+RSW w wa {RS}
+* Jembatan dioda: D1, D3, D5 ke rel positif p; D4, D6, D2 dari rel negatif n
+D1  ua p DGEN
+D3  va p DGEN
+D5  wa p DGEN
+D4  n ua DGEN
+D6  n va DGEN
+D2  n wa DGEN
+* RN: resistor bantu simulasi, memberi acuan tegangan bagi rel DC yang mengambang
+RN  n 0 1MEG
+* EVO: hanya untuk pengukuran, vo = v(p) - v(n)
+EVO vo 0 p n 1
+* EVC: hanya untuk pengukuran, tegangan kapasitor = v(f) - v(n)
+EVC vc 0 f n 1
+* Sisi DC: LO lalu kapasitor dan beban
+LO  p f {LO}
+* RDO sejajar LO: resistor bantu simulasi, meredam osilasi numerik saat dioda padam
+RDO p f 1k
+C1  f n {CF}
+R1  f n {RL}
+
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=2000 IBV=1e-6)
+.tran 10u 500m 0 10u
+.meas tran Vo_rata AVG v(vo) FROM=480m TO=500m
+.meas tran Vc_rata AVG v(vc) FROM=480m TO=500m
+.meas tran Vc_min MIN v(vc) FROM=480m TO=500m
+.meas tran Vc_maks MAX v(vc) FROM=480m TO=500m
+.meas tran Is_maks MAX i(VU) FROM=480m TO=500m
+.meas tran Is_rms RMS i(VU) FROM=480m TO=500m
+.end

@@ -1,0 +1,57 @@
+* ==========================================
+* SCR Model for ngspice / Qucs-S
+* Two-transistor equivalent model
+* Pin order: Anode Gate Cathode
+* Diktat Elektronika Daya - Bab 5
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Pakai bersama .OPTIONS METHOD=gear (metode integrasi Gear) agar simulasi stabil.
+* R1 = 1 Meg: hambatan basis-emitor PNP dibuat besar agar tidak ada jalur arus balik
+* A - R1 - N1 - (sambungan basis-kolektor NPN) - N2 - R2 - K saat thyristor dibias mundur.
+* Snubber RC (RSN = 1 kohm seri CSN = 220 nF) antara A dan K di dalam model: meredam lonjakan
+* tegangan L di/dt saat thyristor padam (pemulihan balik) pada beban induktif. Saat thyristor padam,
+* arus kecil (sekitar 15 mA rms pada 220 V, 50 Hz) mengalir lewat snubber ini.
+* ==========================================
+
+.SUBCKT SCR A G K
+
+* PNP transistor
+* Collector Base Emitter
+Q1 N2 N1 A PNP_SCR
+
+* NPN transistor
+* Collector Base Emitter
+Q2 N1 N2 K NPN_SCR
+
+* Gate connection
+RG G N2 10
+
+* Base-emitter shunt resistances
+R1 A N1 1Meg
+R2 N2 K 1k
+
+* Transistor models
+.MODEL PNP_SCR PNP (
++ IS=1e-14
++ BF=100
++ VAF=100
++ CJE=50p
++ CJC=20p
++ TF=1u
++ )
+
+.MODEL NPN_SCR NPN (
++ IS=1e-14
++ BF=100
++ VAF=100
++ CJE=50p
++ CJC=20p
++ TF=1u
++ )
+
+* Snubber RC antara anoda dan katoda
+RSN A SN 1k
+CSN SN K 220n
+
+.ENDS SCR

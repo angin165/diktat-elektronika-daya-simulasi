@@ -1,0 +1,83 @@
+* Penyearah tiga fasa setengah gelombang enam pulsa tipe A (dua bintang dengan reaktor interfase), beban RL
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak fasa ke netral sumber (V) -> 380 V rms fasa-fasa
+*   F  : frekuensi sumber (Hz)
+*   NS : rasio belitan setiap belitan sekunder terhadap primer (1/akar3 -> tegangan fasa sekunder 220 V rms)
+*   RL : resistansi beban (ohm),  LL : induktansi beban (H),  LI : induktansi setiap setengah reaktor interfase (H)
+.param VM=311 F=50 NS={1/sqrt(3)} RL=100 LL=1 LI=10
+* Model trafo: setiap belitan sekunder dimodelkan dengan satu induktansi bersama (dua induktor terkopel, MUT):
+* belitan primernya sendiri dipasang pada tegangan fasa-fasa yang sama. Kedua belitan sekunder satu kaki tidak dikopel langsung.
+.param LP=1000 KC=0.99999
+
+* Sumber tiga fasa terhubung bintang, netral = ground
+VR  r 0 SIN(0 {VM} {F} 0 0 0)
+VS  s 0 SIN(0 {VM} {F} 0 0 -120)
+VT  t 0 SIN(0 {VM} {F} 0 0 -240)
+* RLR = resistansi pengukur arus saluran R (0,01 ohm)
+RLR r r1 0.01
+* Primer terhubung delta: kaki A di antara R-S, kaki B di antara S-T, kaki C di antara T-R
+* (dua belitan primer sejajar per kaki: LPA1 untuk sekunder 1, LPA2 untuk sekunder 2)
+LPA1 r1 s  {LP}
+LPA2 r1 s  {LP}
+LPB1 s  t  {LP}
+LPB2 s  t  {LP}
+LPC1 t  r1 {LP}
+LPC2 t  r1 {LP}
+* Sekunder: bintang 1 (u, v, w; titik bintang n) dan bintang 2 (x, y, z; titik bintang n2), berlawanan fasa.
+* Ujung bertanda titik (dot) = simpul pertama setiap induktor.
+LA1 ua n {LP*NS*NS}
+LA2 n2 xa {LP*NS*NS}
+LB1 va n {LP*NS*NS}
+LB2 n2 ya {LP*NS*NS}
+LC1 wa n {LP*NS*NS}
+LC2 n2 za {LP*NS*NS}
+KA1 LPA1 LA1 {KC}
+KA2 LPA2 LA2 {KC}
+KB1 LPB1 LB1 {KC}
+KB2 LPB2 LB2 {KC}
+KC1 LPC1 LC1 {KC}
+KC2 LPC2 LC2 {KC}
+* Reaktor interfase: dua setengah belitan terkopel, n - (z0) - n2; titik tengah z0 = rel negatif keluaran
+LI1 n  z0 {LI}
+LI2 z0 n2 {LI}
+KI  LI1 LI2 {KC}
+* RSU ... RSZ = resistansi pengukur arus fasa sekunder (0,01 ohm)
+RSU ua u 0.01
+RSV va v 0.01
+RSW wa w 0.01
+RSX xa x 0.01
+RSY ya y 0.01
+RSZ za z 0.01
+D1  u o DGEN
+D2  v o DGEN
+D3  w o DGEN
+D4  x o DGEN
+D5  y o DGEN
+D6  z o DGEN
+* RD1 ... RD6 = 10 kohm sejajar dioda: resistor bantu simulasi, meredam osilasi numerik
+RD1 u o 10k
+RD2 v o 10k
+RD3 w o 10k
+RD4 x o 10k
+RD5 y o 10k
+RD6 z o 10k
+L1  o q {LL}
+* R3 sejajar L1: resistor bantu simulasi
+R3  o q 10k
+R1  q z0 {RL}
+* Rel negatif keluaran (z0) dihubungkan langsung ke ground (RG = 1 mohm). Dengan acuan 1 Mohm
+* simulasi gagal (timestep too small), karena sekunder trafo mengambang.
+RG  z0 0 1m
+EVO vo 0 o z0 1
+
+* Dioda generik dengan RS = 0,1 ohm dan CJO = 1 nF (lebih stabil secara numerik untuk rangkaian ini)
+.model DGEN D(IS=1e-9 N=1.8 RS=0.1 CJO=1n BV=1000 IBV=1e-6)
+* uic: simulasi dimulai tanpa menghitung titik kerja DC (semua arus induktor nol pada t = 0).
+* Titik kerja DC gagal karena belitan primer (induktor) menghubung-singkat sumber pada DC.
+.tran 10u 600m 0 10u uic
+.meas tran Vo_rata AVG v(vo) FROM=580m TO=600m
+.end

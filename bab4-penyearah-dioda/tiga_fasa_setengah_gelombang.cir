@@ -1,0 +1,38 @@
+* Penyearah tiga fasa setengah gelombang, beban RL
+* Diktat Elektronika Daya - Bab 4
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   VM : tegangan puncak fasa ke netral (V)   -> 220 V rms = 311 V puncak
+*   F  : frekuensi sumber (Hz)
+*   RL : resistansi beban (ohm),  LL : induktansi beban (H)
+.param VM=311 F=50 RL=100 LL=1
+
+* Sumber tiga fasa terhubung bintang (mewakili belitan sekunder trafo), netral = ground
+* SIN(offset amplitudo frekuensi tunda redaman fasa); fasa dalam derajat
+VU  u 0 SIN(0 {VM} {F} 0 0 0)
+VV  v 0 SIN(0 {VM} {F} 0 0 -120)
+VW  w 0 SIN(0 {VM} {F} 0 0 -240)
+* Simpul: u, v, w = fasa, o = keluaran (katoda D1-D3), r = antara L1 dan R1
+VD1 u u1 0
+D1  u1 o DGEN
+VD2 v v1 0
+D2  v1 o DGEN
+VD3 w w1 0
+D3  w1 o DGEN
+L1  o r {LL}
+* R3 sejajar L1: resistor bantu simulasi, meredam osilasi numerik saat dioda berpindah
+R3  o r 10k
+R1  r 0 {RL}
+
+.model DGEN D(IS=1e-9 N=1.8 RS=0.01 CJO=10f BV=1000 IBV=1e-6)
+.tran 10u 300m 0 10u
+.meas tran Vo_rata AVG v(o) FROM=280m TO=300m
+.meas tran Vo_maks MAX v(o) FROM=280m TO=300m
+.meas tran Vo_min  MIN v(o) FROM=280m TO=300m
+.meas tran Vr_min  MIN v(r) FROM=280m TO=300m
+.meas tran Vr_maks MAX v(r) FROM=280m TO=300m
+.meas tran ID1_rata AVG i(VD1) FROM=280m TO=300m
+.meas tran ID1_rms  RMS i(VD1) FROM=280m TO=300m
+.end
