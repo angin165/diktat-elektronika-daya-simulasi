@@ -40,7 +40,7 @@
   <L LD 1 820 110 15 -26 0 1 "200m" 1 "" 0>
   <R RS 1 820 200 15 -26 0 1 "0.01" 1 "26.85" 0 "0.0" 0 "0.0" 0 "26.85" 0 "US" 0>
   <R RB 1 820 300 15 -26 0 1 "20" 1 "26.85" 0 "0.0" 0 "0.0" 0 "26.85" 0 "US" 0>
-  <NutmegEq NutmegEq1 1 540 600 -30 18 0 0 "ALL" 1 "vo=v(vp)-v(vn)" 1 "io=(v(vx)-v(vr))/0.01" 1 "iu=(v(vu)-v(vua))/0.01" 1 "iw=(v(vw)-v(vwa))/0.01" 1 "iR=(iu-iw)/1.7320508" 1>
+  <NutmegEq NutmegEq1 1 540 600 -30 18 0 0 "ALL" 1 "vo=v(vp)-v(vn)" 1 "io=(v(vx)-v(vr))/0.01" 1 "iu=(v(vu)-v(vua))/0.01" 1 "iw=(v(vw)-v(vwa))/0.01" 1 "ir=(iu-iw)/1.7320508" 1>
 </Components>
 <Wires>
   <70 150 70 270 "" 0 0 0 "">
@@ -112,10 +112,10 @@
   <legend vis="1" x="0" y="0"/>
   </Rect>
   <Rect 960 880 460 120 3 #c0c0c0 1 00 1 0 0.02 0.04 1 -30 10 30 1 -1 0.5 1 315 0 225 1 0 0 "" "" "">
-	<"ngspice/tran.iR" #0000ff 2 3 0 0 0 0>
+	<"ngspice/tran.ir" #0000ff 2 3 0 0 0 0>
   <legend vis="1" x="0" y="0"/>
   </Rect>
 </Diagrams>
 <Paintings>
-  <Text 60 800 12 #000000 0 "Konverter thyristor tiga fasa setengah terkontrol tipe penyearah A (Gambar V.33a dan V.34)\nX1, X2, X3 = thyristor T1, T2, T3 dari fasa u, v, w ke rel vp (berkas scr.lib, subrangkaian SCR, pin A G K; simbol scr/SCR.sym)\nD1, D2, D3 = dioda dari rel vn ke fasa u, v, w; IG1, IG2, IG3 berselang 120 derajat mulai wt = 30 + alpha\nRM = 1 Mohm: resistor bantu simulasi, memberi acuan tegangan rel vn\nSumber tiga fasa terhubung bintang = sisi sekunder trafo delta-bintang yang dianggap ideal; titik bintang (netral) = ground:\n   311 V puncak fasa ke netral (220 V rms), f = 50 Hz; V1, V2, V3 = DC 0 sin(0 311 {f} 0 0 fasa), fasa 0, -120, -240 derajat\nRSU, RSV, RSW = resistor 0,01 ohm untuk mengukur arus fasa sekunder\nSpicePar1: alpha = sudut penyalaan (derajat), diukur dari titik komutasi alami (T1 dinyalakan pada wt = 30 + alpha); f = frekuensi sumber (Hz)\nSumber arus gate (dari katoda ke gate): pulsa 50 mA selama 50 us\nBeban: LD = 200 mH seri RB = 20 ohm; RS = resistor 0,01 ohm untuk membaca arus beban io = (v(vx) - v(vr))/0,01\nDiagram atas: v(vu), v(vv), v(vw) = tegangan fasa sekunder; v(vp), v(vn) = potensial rel positif dan negatif terhadap netral\niR = arus saluran primer trafo delta-bintang dengan rasio 1 : 1/akar3 (primer 380 V rms fasa-fasa): iR = (iu - iw)/akar3\nSpiceOptions1 (.OPTIONS): METHOD = gear, metode integrasi Gear agar simulasi stabil\nGaris yang bersilangan tanpa titik tidak tersambung. Simpan scr.lib dan folder scr di folder yang sama dengan skema ini\nKlik dua kali komponen untuk mengubah nilainya\n(c) 2026 Arwindra Rizqiawan, CC BY-NC 4.0">
+  <Text 60 800 12 #000000 0 "Konverter thyristor tiga fasa setengah terkontrol tipe penyearah A (Gambar V.33a dan V.34)\nX1, X2, X3 = thyristor T1, T2, T3 dari fasa u, v, w ke rel vp (berkas scr.lib, subrangkaian SCR, pin A G K; simbol scr/SCR.sym)\nD1, D2, D3 = dioda dari rel vn ke fasa u, v, w; IG1, IG2, IG3 berselang 120 derajat mulai wt = 30 + alpha\nRM = 1 Mohm: resistor bantu simulasi, memberi acuan tegangan rel vn\nSumber tiga fasa terhubung bintang = sisi sekunder trafo delta-bintang yang dianggap ideal; titik bintang (netral) = ground:\n   311 V puncak fasa ke netral (220 V rms), f = 50 Hz; V1, V2, V3 = DC 0 sin(0 311 {f} 0 0 fasa), fasa 0, -120, -240 derajat\nRSU, RSV, RSW = resistor 0,01 ohm untuk mengukur arus fasa sekunder\nSpicePar1: alpha = sudut penyalaan (derajat), diukur dari titik komutasi alami (T1 dinyalakan pada wt = 30 + alpha); f = frekuensi sumber (Hz)\nSumber arus gate (dari katoda ke gate): pulsa 50 mA selama 50 us\nBeban: LD = 200 mH seri RB = 20 ohm; RS = resistor 0,01 ohm untuk membaca arus beban io = (v(vx) - v(vr))/0,01\nDiagram atas: v(vu), v(vv), v(vw) = tegangan fasa sekunder; v(vp), v(vn) = potensial rel positif dan negatif terhadap netral\nir = arus saluran primer iR trafo delta-bintang dengan rasio 1 : 1/akar3 (primer 380 V rms fasa-fasa): ir = (iu - iw)/akar3\nSpiceOptions1 (.OPTIONS): METHOD = gear, metode integrasi Gear agar simulasi stabil\nGaris yang bersilangan tanpa titik tidak tersambung. Simpan scr.lib dan folder scr di folder yang sama dengan skema ini\nKlik dua kali komponen untuk mengubah nilainya\n(c) 2026 Arwindra Rizqiawan, CC BY-NC 4.0">
 </Paintings>
