@@ -1,0 +1,68 @@
+* Konverter thyristor tiga fasa jembatan penuh dengan induktansi sumber (Gambar V.31 dan V.32)
+* File: thyristor_tiga_fasa_jembatan_Ls.cir (pasangan dari thyristor_tiga_fasa_jembatan_Ls.sch)
+* Diktat Elektronika Daya - Bab 5
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat), diukur dari titik komutasi alami
+*           (T1 dinyalakan pada wt = 30 + alpha derajat setelah tegangan fasa u melewati nol)
+*   f     : frekuensi sumber (Hz)
+*   LS    : induktansi sumber per fasa (H)
+*   IO    : arus beban konstan (A)
+* Rentang yang sudah diuji: alpha 0-45 derajat, LS 2-20 mH, IO 5-20 A. Pada alpha >= 50 derajat
+* model thyristor (scr.lib) kadang menyala di luar jadwal pada akhir komutasi (efek numerik).
+.param alpha=45 f=50 LS=10m IO=10
+.include scr.lib
+
+* Sumber tiga fasa terhubung bintang, netral = ground
+* 311 V puncak fasa ke netral (220 V rms fasa ke netral, 381 V rms fasa ke fasa)
+VU u 0 DC 0 SIN(0 311 {f} 0 0 0)
+VV v 0 DC 0 SIN(0 311 {f} 0 0 -120)
+VW w 0 DC 0 SIN(0 311 {f} 0 0 -240)
+* RSU, RSV, RSW: resistor 0,01 ohm untuk membaca arus fasa
+RSU u us 0.01
+RSV v vs 0.01
+RSW w ws 0.01
+* Induktansi sumber per fasa
+LSU us ua {LS}
+LSV vs va {LS}
+LSW ws wa {LS}
+* Resistor bantu simulasi 10 kohm sejajar Ls: meredam osilasi numerik saat komutasi agar
+* simulasi tidak gagal konvergen; arus yang melewatinya hanya puluhan mA (tidak memengaruhi hasil).
+RPU us ua 10k
+RPV vs va 10k
+RPW ws wa 10k
+* Thyristor (pin A G K), penomoran seperti Gambar V.25:
+*   T1, T3, T5 dari fasa u, v, w ke rel positif p; T4, T6, T2 dari rel negatif n ke fasa u, v, w
+X1 ua g1 p SCR
+X3 va g3 p SCR
+X5 wa g5 p SCR
+X4 n g4 ua SCR
+X6 n g6 va SCR
+X2 n g2 wa SCR
+* Sumber arus gate (dari katoda ke gate): 50 mA, pulsa lebar 72 derajat (1/(5 f))
+*   agar thyristor pasangan masih mendapat arus gate ketika thyristor berikutnya dinyalakan
+*   (pemicuan pulsa lebar); urutan penyalaan T1-T6 berselang 60 derajat
+IG1 p g1 DC 0 PULSE(0 50m {(30+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG2 wa g2 DC 0 PULSE(0 50m {(90+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG3 p g3 DC 0 PULSE(0 50m {(150+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG4 ua g4 DC 0 PULSE(0 50m {(210+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG5 p g5 DC 0 PULSE(0 50m {(270+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG6 va g6 DC 0 PULSE(0 50m {(330+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+* RN: resistor bantu simulasi, memberi acuan tegangan bagi rel DC yang mengambang
+RN n 0 1MEG
+* Beban induktif besar dimodelkan sebagai sumber arus konstan Io (dari rel p ke rel n).
+* Arus mulai mengalir saat T1 dan T2 pertama kali sama-sama mendapat pulsa gate
+* (wt = 90 + alpha), agar rangkaian memiliki jalur arus; arus dinaikkan selama 1 ms
+* agar tidak timbul lonjakan tegangan saat awal (tidak memengaruhi keadaan tunak).
+IO1 p n DC 0 PULSE(0 {IO} {(90+alpha)/360/f+20u} 1m 1m 10 20)
+* EVO: hanya untuk pengukuran, vo = v(p) - v(n)
+EVO vo 0 p n 1
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+.tran 10u 100m 0 10u
+.meas tran Vo_rata AVG v(vo) FROM=80m TO=100m
+.meas tran Is_rms RMS i(VU) FROM=80m TO=100m
+.end
