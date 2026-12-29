@@ -1,0 +1,54 @@
+* Konverter thyristor tiga fasa setengah terkontrol tipe penyearah A (Gambar V.33a dan V.34)
+* File: thyristor_tiga_fasa_semi_A.cir (pasangan dari thyristor_tiga_fasa_semi_A.sch)
+* Diktat Elektronika Daya - Bab 5
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat), diukur dari titik komutasi alami
+*           (T1 dinyalakan pada wt = 30 + alpha derajat setelah tegangan fasa sekunder u melewati nol)
+*   f     : frekuensi sumber (Hz)
+*   RB    : resistansi beban (ohm)
+*   LD    : induktansi beban (H)
+.param alpha=90 f=50 RB=20 LD=200m
+.include scr.lib
+
+* Trafo delta-bintang dianggap ideal, sehingga yang dimodelkan hanya tegangan sisi sekunder:
+* sumber tiga fasa terhubung bintang, titik bintang = ground, 311 V puncak fasa ke netral (220 V rms).
+* Dengan rasio belitan 1 : 1/akar3 (primer delta 380 V rms fasa-fasa), arus saluran primer adalah
+*   iR = (iu - iw)/akar3   (arus belitan primer = arus fasa sekunder / akar3)
+VU ua 0 DC 0 SIN(0 311 {f} 0 0 0)
+VV va 0 DC 0 SIN(0 311 {f} 0 0 -120)
+VW wa 0 DC 0 SIN(0 311 {f} 0 0 -240)
+* RSU, RSV, RSW: resistor 0,01 ohm untuk membaca arus fasa sekunder
+RSU ua u 0.01
+RSV va v 0.01
+RSW wa w 0.01
+* Kelompok atas: thyristor T1, T2, T3 (pin A G K) dari fasa u, v, w ke rel positif p
+X1 u g1 p SCR
+X2 v g2 p SCR
+X3 w g3 p SCR
+* Kelompok bawah: dioda D1, D2, D3 dari rel negatif m ke fasa u, v, w
+D1 m u DGEN
+D2 m v DGEN
+D3 m w DGEN
+.model DGEN D(IS=1e-9 N=1.8 RS=0.1 CJO=1n BV=1000 IBV=1e-6)
+* Sumber arus gate (dari katoda ke gate), pulsa 50 mA selama 50 us; berselang 120 derajat
+IG1 p g1 DC 0 PULSE(0 50m {(30+alpha)/360/f} 1u 1u 50u {1/f})
+IG2 p g2 DC 0 PULSE(0 50m {(150+alpha)/360/f} 1u 1u 50u {1/f})
+IG3 p g3 DC 0 PULSE(0 50m {(270+alpha)/360/f} 1u 1u 50u {1/f})
+* Beban: induktansi LD seri resistansi RB antara rel p dan m
+L1 p x {LD}
+R1 x m {RB}
+* RM: resistor bantu simulasi, memberi acuan tegangan bagi rel DC
+RM m 0 1MEG
+* EVO: hanya untuk pengukuran, vo = v(p) - v(m)
+EVO vo 0 p m 1
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+.tran 10u 200m 0 10u
+.meas tran Vo_rata AVG v(vo) FROM=180m TO=200m
+.meas tran Io_rata AVG i(L1) FROM=180m TO=200m
+.meas tran Is_rms RMS i(VU) FROM=180m TO=200m
+.end
