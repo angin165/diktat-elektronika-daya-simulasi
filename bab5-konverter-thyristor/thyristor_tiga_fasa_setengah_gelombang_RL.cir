@@ -1,0 +1,40 @@
+* Konverter thyristor tiga fasa setengah gelombang, beban induktif Ld seri R (Gambar V.23 dan V.24)
+* File: thyristor_tiga_fasa_setengah_gelombang_RL.cir (pasangan dari thyristor_tiga_fasa_setengah_gelombang_RL.sch)
+* Diktat Elektronika Daya - Bab 5
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat), diukur dari titik komutasi alami
+*           (30 derajat setelah tegangan fasa u melewati nol)
+*   f     : frekuensi sumber (Hz)
+*   RB    : resistansi beban (ohm)
+*   LD    : induktansi beban (H)
+.param alpha=60 f=50 RB=10 LD=200m
+.include scr.lib
+
+* Sumber tiga fasa terhubung bintang (mewakili belitan sekunder trafo), netral = ground
+* 311 V puncak fasa ke netral (220 V rms fasa ke netral, 381 V rms fasa ke fasa)
+VU u 0 DC 0 SIN(0 311 {f} 0 0 0)
+VV v 0 DC 0 SIN(0 311 {f} 0 0 -120)
+VW w 0 DC 0 SIN(0 311 {f} 0 0 -240)
+* Thyristor: pin A G K; katoda bersama = vo
+X1 u g1 vo SCR
+X2 v g2 vo SCR
+X3 w g3 vo SCR
+* Sumber arus gate (dari katoda ke gate), pulsa 50 mA selama 50 us
+*   T1 pada wt = 30 + alpha; T2 pada wt = 150 + alpha; T3 pada wt = 270 + alpha (derajat)
+IG1 vo g1 DC 0 PULSE(0 50m {(30+alpha)/360/f} 1u 1u 50u {1/f})
+IG2 vo g2 DC 0 PULSE(0 50m {(150+alpha)/360/f} 1u 1u 50u {1/f})
+IG3 vo g3 DC 0 PULSE(0 50m {(270+alpha)/360/f} 1u 1u 50u {1/f})
+* Beban: induktansi LD seri resistansi RB
+L1 vo x {LD}
+R1 x 0 {RB}
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+* Langkah waktu maksimum 2 us: dengan langkah 10 us thyristor kadang menyala di luar jadwal (efek numerik)
+.tran 2u 200m 0 2u
+.meas tran Vo_rata AVG v(vo) FROM=180m TO=200m
+.meas tran Io_rata AVG i(L1) FROM=180m TO=200m
+.end
