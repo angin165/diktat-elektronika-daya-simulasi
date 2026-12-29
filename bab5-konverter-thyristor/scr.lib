@@ -28,8 +28,12 @@ Q2 N1 N2 K NPN_SCR
 RG G N2 10
 
 * Base-emitter shunt resistances
+* R2 = 100 ohm (hambatan gate-katoda, setara cathode shorting pada thyristor nyata):
+* menaikkan ketahanan dv/dt agar thyristor tidak menyala sendiri tanpa arus gate ketika
+* tegangan anoda-katodanya melompat cepat (misalnya pada konverter tiga fasa). Arus gate
+* minimum untuk menyalakan sekitar 7 mA; sumber arus gate 50 mA pada simulasi tetap cukup.
 R1 A N1 1Meg
-R2 N2 K 1k
+R2 N2 K 100
 
 * Transistor models
 .MODEL PNP_SCR PNP (
