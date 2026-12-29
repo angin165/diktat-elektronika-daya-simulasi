@@ -72,6 +72,8 @@ diatur dengan parameter `alpha` (derajat) pada blok SpicePar.
 | `bab5-konverter-thyristor/thyristor_semi_2T2D` | Konverter thyristor satu fasa setengah terkontrol: 2 thyristor dan 2 dioda | *V*m = 311 V, *f* = 50 Hz, *α* = 60°, *L*d = 200 mH, *R* = 10 Ω |
 | `bab5-konverter-thyristor/thyristor_tiga_fasa_setengah_gelombang_R` | Konverter thyristor tiga fasa setengah gelombang, beban R | *V*m = 311 V (fasa-netral), *f* = 50 Hz, *α* = 30°, *R* = 10 Ω |
 | `bab5-konverter-thyristor/thyristor_tiga_fasa_setengah_gelombang_RL` | Konverter thyristor tiga fasa setengah gelombang, beban induktif (langkah waktu 2 µs) | *V*m = 311 V (fasa-netral), *f* = 50 Hz, *α* = 60°, *L*d = 200 mH, *R* = 10 Ω |
+| `bab5-konverter-thyristor/thyristor_tiga_fasa_jembatan_R` | Konverter thyristor tiga fasa jembatan penuh, beban resistif | *V*m = 311 V (fasa-netral), *f* = 50 Hz, *α* = 60°, *R* = 20 Ω |
+| `bab5-konverter-thyristor/thyristor_tiga_fasa_jembatan_RL` | Konverter thyristor tiga fasa jembatan penuh, beban induktif (langkah waktu 2 µs) | *V*m = 311 V (fasa-netral), *f* = 50 Hz, *α* = 45°, *L*d = 200 mH, *R* = 20 Ω |
 
 ## Cara memakai (ringkas)
 

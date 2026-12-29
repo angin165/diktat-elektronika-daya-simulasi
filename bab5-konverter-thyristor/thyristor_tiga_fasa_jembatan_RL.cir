@@ -1,0 +1,57 @@
+* Konverter thyristor tiga fasa jembatan penuh, beban induktif Ld seri R (Gambar V.27 sampai V.30)
+* File: thyristor_tiga_fasa_jembatan_RL.cir (pasangan dari thyristor_tiga_fasa_jembatan_RL.sch)
+* Diktat Elektronika Daya - Bab 5
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat), diukur dari titik komutasi alami
+*           (T1 dinyalakan pada wt = 30 + alpha derajat setelah tegangan fasa u melewati nol)
+*   f     : frekuensi sumber (Hz)
+*   RB    : resistansi beban (ohm)
+*   LD    : induktansi beban (H)
+.param alpha=45 f=50 RB=20 LD=200m
+.include scr.lib
+
+* Sumber tiga fasa terhubung bintang, netral = ground
+* 311 V puncak fasa ke netral (220 V rms fasa ke netral, 381 V rms fasa ke fasa)
+VU u 0 DC 0 SIN(0 311 {f} 0 0 0)
+VV v 0 DC 0 SIN(0 311 {f} 0 0 -120)
+VW w 0 DC 0 SIN(0 311 {f} 0 0 -240)
+* RSU, RSV, RSW: resistor 0,01 ohm untuk membaca arus fasa
+RSU u ua 0.01
+RSV v va 0.01
+RSW w wa 0.01
+* Thyristor (pin A G K), penomoran seperti Gambar V.25:
+*   T1, T3, T5 dari fasa u, v, w ke rel positif p; T4, T6, T2 dari rel negatif n ke fasa u, v, w
+X1 ua g1 p SCR
+X3 va g3 p SCR
+X5 wa g5 p SCR
+X4 n g4 ua SCR
+X6 n g6 va SCR
+X2 n g2 wa SCR
+* Sumber arus gate (dari katoda ke gate): 50 mA, pulsa lebar 72 derajat (1/(5 f))
+*   agar thyristor pasangan masih mendapat arus gate ketika thyristor berikutnya dinyalakan
+*   (pemicuan pulsa lebar); urutan penyalaan T1-T6 berselang 60 derajat
+IG1 p g1 DC 0 PULSE(0 50m {(30+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG2 wa g2 DC 0 PULSE(0 50m {(90+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG3 p g3 DC 0 PULSE(0 50m {(150+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG4 ua g4 DC 0 PULSE(0 50m {(210+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG5 p g5 DC 0 PULSE(0 50m {(270+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+IG6 va g6 DC 0 PULSE(0 50m {(330+alpha)/360/f} 1u 1u {1/(5*f)} {1/f})
+* RN: resistor bantu simulasi, memberi acuan tegangan bagi rel DC yang mengambang
+RN n 0 1MEG
+* Beban: induktansi LD seri resistansi RB antara rel p dan n
+L1 p x {LD}
+R1 x n {RB}
+* EVO: hanya untuk pengukuran, vo = v(p) - v(n)
+EVO vo 0 p n 1
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+* Langkah waktu maksimum 2 us: dengan langkah 10 us thyristor kadang menyala di luar jadwal (efek numerik)
+.tran 2u 200m 0 2u
+.meas tran Vo_rata AVG v(vo) FROM=180m TO=200m
+.meas tran Io_rata AVG i(L1) FROM=180m TO=200m
+.meas tran Is_rms RMS i(VU) FROM=180m TO=200m
+.end
