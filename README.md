@@ -89,6 +89,7 @@ frekuensi penyaklaran `fs` diatur pada blok SpicePar.
 | File | Rangkaian | Parameter awal |
 |---|---|---|
 | `bab6-konverter-dc-dc/buck_kontinu` | Konverter buck, mode konduksi kontinu | *E*d = 48 V, *d* = 0,25, *f*s = 20 kHz, *L* = 300 µH, *C* = 100 µF, beban 2,4 Ω |
+| `bab6-konverter-dc-dc/buck_diskontinu` | Konverter buck, mode konduksi kritis dan diskontinu (dengan snubber RC pada dioda) | *E*d = 48 V, *d* = 0,25, *f*s = 20 kHz, *L* = 300 µH, *C* = 100 µF, beban 24 Ω, snubber 1 kΩ + 1 nF |
 
 ## Cara memakai (ringkas)
 
