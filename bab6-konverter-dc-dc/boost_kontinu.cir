@@ -1,0 +1,36 @@
+* Konverter DC-DC boost dalam mode konduksi kontinu (Gambar VI.11a, VI.12 dan VI.13)
+* boost_kontinu.cir (pasangan dari boost_kontinu.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja (duty ratio), fs : frekuensi penyaklaran (Hz)
+*   LF : induktansi (H), CF : kapasitansi filter (F), RO : resistansi beban (ohm)
+* Dengan d = 0,5 tegangan output ideal Ed/(1 - d) = 24 V (Persamaan VI.17) dan arus beban 2 A.
+.param Ed=12 d=0.5 fs=20k LF=300u CF=220u RO=12
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* induktor L dengan resistansi belitan R dan resistor ukur arus induktor iL
+L1 ed x {LF}
+RL x y 0.05
+RSL y vs 0.01
+* sakelar S (MOSFET daya kanal-n, sisi bawah) dan resistor ukur arus sakelar
+X1 vs g sw MOSFET
+RSW sw 0 0.01
+* penggerak gate: pulsa 0/12 V terhadap ground, lama ON = d/fs, periode 1/fs
+VG gs 0 DC 0 PULSE(0 12 0 50n 50n {d/fs-50n} {1/fs})
+RG gs g 10
+* dioda D dan filter output
+D1 vs vo DFAST
+.model DFAST D(IS=1e-9 N=1.5 RS=10m CJO=200p TT=30n BV=200 IBV=1e-6)
+C1 vo 0 {CF}
+R1 vo 0 {RO}
+
+.options method=gear
+.tran 0.1u 30m 0 0.1u
+.meas tran Vo_rata AVG v(vo) FROM=28m TO=30m
+.meas tran IL_rata AVG par('(v(y)-v(vs))/0.01') FROM=28m TO=30m
+.meas tran IL_maks MAX par('(v(y)-v(vs))/0.01') FROM=28m TO=30m
+.meas tran IL_min MIN par('(v(y)-v(vs))/0.01') FROM=28m TO=30m
+.meas tran VS_rata AVG v(vs) FROM=28m TO=30m
+.meas tran ID_rata AVG par('(v(y)-v(vs))/0.01-v(sw)/0.01') FROM=28m TO=30m
+.meas tran Vo_pp PP v(vo) FROM=28m TO=30m
+.end
