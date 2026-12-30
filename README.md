@@ -92,6 +92,7 @@ frekuensi penyaklaran `fs` diatur pada blok SpicePar.
 | `bab6-konverter-dc-dc/buck_diskontinu` | Konverter buck, mode konduksi kritis dan diskontinu (dengan snubber RC pada dioda) | *E*d = 48 V, *d* = 0,25, *f*s = 20 kHz, *L* = 300 µH, *C* = 100 µF, beban 24 Ω, snubber 1 kΩ + 1 nF |
 | `bab6-konverter-dc-dc/boost_kontinu` | Konverter boost, mode konduksi kontinu | *E*d = 12 V, *d* = 0,5, *f*s = 20 kHz, *L* = 300 µH, *C* = 220 µF, beban 12 Ω |
 | `bab6-konverter-dc-dc/boost_diskontinu` | Konverter boost, mode konduksi kritis dan diskontinu, efek komponen parasitik (dengan snubber RC pada sakelar) | *E*d = 12 V, *d* = 0,5, *f*s = 20 kHz, *L* = 300 µH, *C* = 220 µF, beban 150 Ω, snubber 1 kΩ + 1 nF; parameter RLP untuk resistansi belitan |
+| `bab6-konverter-dc-dc/buck_boost` | Konverter buck-boost, mode konduksi kontinu (output berpolaritas negatif) | *E*d = 12 V, *d* = 0,6, *f*s = 20 kHz, *L* = 300 µH, *C* = 220 µF, beban 9 Ω |
 
 ## Cara memakai (ringkas)
 

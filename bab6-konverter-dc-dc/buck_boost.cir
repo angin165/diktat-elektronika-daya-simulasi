@@ -1,0 +1,38 @@
+* Konverter DC-DC buck-boost dalam mode konduksi kontinu (Gambar VI.18, VI.19 dan VI.20)
+* buck_boost.cir (pasangan dari buck_boost.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja (duty ratio), fs : frekuensi penyaklaran (Hz)
+*   LF : induktansi (H), CF : kapasitansi filter (F), RO : resistansi beban (ohm)
+* Polaritas output berkebalikan dengan input: simpul vneg bernilai negatif terhadap ground.
+* vo pada Gambar VI.18 (positif di bawah) = -v(vneg); dengan d = 0,6, vo ideal = Ed d/(1 - d) = 18 V (Persamaan VI.30).
+.param Ed=12 d=0.6 fs=20k LF=300u CF=220u RO=9
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* resistor ukur arus masukan id (= arus sakelar)
+RSD ed dr 0.01
+* sakelar S (MOSFET daya kanal-n, sisi atas)
+X1 dr g x MOSFET
+* penggerak gate: pulsa 0/12 V terhadap source (simpul x), lama ON = d/fs, periode 1/fs
+VG gs x DC 0 PULSE(0 12 0 50n 50n {d/fs-50n} {1/fs})
+RG gs g 10
+* induktor L dengan resistansi belitan R dan resistor ukur arus induktor iL
+L1 x a {LF}
+RL a b 0.05
+RSL b 0 0.01
+* dioda D (anode di sisi output negatif) dan filter output
+D1 vneg x DFAST
+.model DFAST D(IS=1e-9 N=1.5 RS=10m CJO=200p TT=30n BV=200 IBV=1e-6)
+C1 0 vneg {CF}
+R1 0 vneg {RO}
+
+.options method=gear
+.tran 0.1u 40m 0 0.1u
+.meas tran Vo_rata AVG par('-v(vneg)') FROM=38m TO=40m
+.meas tran IL_rata AVG par('v(b)/0.01') FROM=38m TO=40m
+.meas tran IL_maks MAX par('v(b)/0.01') FROM=38m TO=40m
+.meas tran IL_min MIN par('v(b)/0.01') FROM=38m TO=40m
+.meas tran ID_rata AVG par('(v(ed)-v(dr))/0.01') FROM=38m TO=40m
+.meas tran VS_rata AVG par('v(dr)-v(x)') FROM=38m TO=40m
+.meas tran Vo_pp PP v(vneg) FROM=38m TO=40m
+.end
