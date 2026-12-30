@@ -1,0 +1,46 @@
+* Konverter DC-DC Cuk (Gambar VI.21 dan VI.22)
+* cuk.cir (pasangan dari cuk.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja (duty ratio), fs : frekuensi penyaklaran (Hz)
+*   LF : induktansi L1 = L2 (H), CC : kapasitor kopling C (F), CF : kapasitor output Cd (F), RO : resistansi beban (ohm)
+* Susunan mengikuti Gambar VI.21: induktor L2 berada di jalur bawah, vo = v(p) - v(b) (positif di bawah).
+* Dengan d = 0,6, vo ideal = Ed d/(1 - d) = 18 V (Persamaan VI.38) dan tegangan rata-rata kapasitor kopling = Ed + vo = 30 V (VI.34).
+.param Ed=12 d=0.6 fs=20k LF=300u CC=10u CF=220u RO=9
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* induktor L1 dengan resistansi belitan dan resistor ukur arus masukan id = iL1
+L1 ed x1 {LF}
+RL1 x1 y1 0.05
+RS1 y1 a 0.01
+* sakelar S (MOSFET daya kanal-n, sisi bawah) dan resistor ukur arus sakelar
+X1 a g sw MOSFET
+RSW sw 0 0.01
+* penggerak gate: pulsa 0/12 V terhadap ground, lama ON = d/fs, periode 1/fs
+VG gs 0 DC 0 PULSE(0 12 0 50n 50n {d/fs-50n} {1/fs})
+RG gs g 10
+* kapasitor kopling C dan dioda D
+C1 a b {CC}
+D1 b 0 DFAST
+.model DFAST D(IS=1e-9 N=1.5 RS=10m CJO=200p TT=30n BV=200 IBV=1e-6)
+* induktor L2 di jalur bawah dengan resistansi belitan dan resistor ukur arus output io = iL2
+L2 0 x2 {LF}
+RL2 x2 y2 0.05
+RS2 y2 p 0.01
+* kapasitor output Cd dan beban R (vo = v(p) - v(b))
+C2 p b {CF}
+R1 p b {RO}
+
+.options method=gear
+.tran 0.1u 40m 0 0.1u
+.meas tran Vo_rata AVG par('v(p)-v(b)') FROM=38m TO=40m
+.meas tran VC_rata AVG par('v(a)-v(b)') FROM=38m TO=40m
+.meas tran VC_pp PP par('v(a)-v(b)') FROM=38m TO=40m
+.meas tran IL1_rata AVG par('(v(y1)-v(a))/0.01') FROM=38m TO=40m
+.meas tran IL1_maks MAX par('(v(y1)-v(a))/0.01') FROM=38m TO=40m
+.meas tran IL1_min MIN par('(v(y1)-v(a))/0.01') FROM=38m TO=40m
+.meas tran IL2_rata AVG par('(v(y2)-v(p))/0.01') FROM=38m TO=40m
+.meas tran IL2_maks MAX par('(v(y2)-v(p))/0.01') FROM=38m TO=40m
+.meas tran IL2_min MIN par('(v(y2)-v(p))/0.01') FROM=38m TO=40m
+.meas tran Vo_pp PP par('v(p)-v(b)') FROM=38m TO=40m
+.end
