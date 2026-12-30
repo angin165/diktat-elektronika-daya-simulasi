@@ -94,6 +94,7 @@ frekuensi penyaklaran `fs` diatur pada blok SpicePar.
 | `bab6-konverter-dc-dc/boost_diskontinu` | Konverter boost, mode konduksi kritis dan diskontinu, efek komponen parasitik (dengan snubber RC pada sakelar) | *E*d = 12 V, *d* = 0,5, *f*s = 20 kHz, *L* = 300 µH, *C* = 220 µF, beban 150 Ω, snubber 1 kΩ + 1 nF; parameter RLP untuk resistansi belitan |
 | `bab6-konverter-dc-dc/buck_boost` | Konverter buck-boost, mode konduksi kontinu (output berpolaritas negatif) | *E*d = 12 V, *d* = 0,6, *f*s = 20 kHz, *L* = 300 µH, *C* = 220 µF, beban 9 Ω |
 | `bab6-konverter-dc-dc/cuk` | Konverter Cuk (susunan Gambar VI.21, induktor L2 di jalur bawah) | *E*d = 12 V, *d* = 0,6, *f*s = 20 kHz, *L*1 = *L*2 = 300 µH, *C* = 10 µF, *C*d = 220 µF, beban 9 Ω |
+| `bab6-konverter-dc-dc/buck_dua_fasa` | Konverter buck dua fasa (pergeseran penyaklaran 180°) | *E*d = 48 V, *d* = 0,25, *f*s = 20 kHz, *L* = 300 µH tiap fasa, *C* = 100 µF, beban 1,2 Ω |
 
 ## Cara memakai (ringkas)
 

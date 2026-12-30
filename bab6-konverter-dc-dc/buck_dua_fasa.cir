@@ -1,0 +1,47 @@
+* Konverter DC-DC buck dua fasa (Gambar VI.23a dan VI.24)
+* buck_dua_fasa.cir (pasangan dari buck_dua_fasa.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja (duty ratio), fs : frekuensi penyaklaran (Hz)
+*   LF : induktansi tiap fasa (H), CF : kapasitansi filter (F), RO : resistansi beban (ohm)
+* Dua konverter buck dipasang paralel pada kapasitor dan beban yang sama; sinyal gate fasa 2
+* tergeser setengah periode (360/2 = 180 derajat) terhadap fasa 1.
+* Dengan d = 0,25: vo ideal d Ed = 12 V, arus beban 10 A (5 A per fasa).
+.param Ed=48 d=0.25 fs=20k LF=300u CF=100u RO=1.2
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+
+* ---- fasa 1 ----
+RSD1 ed dr1 0.01
+X1 dr1 g1 vd1 MOSFET
+VG1 gs1 vd1 DC 0 PULSE(0 12 0 50n 50n {d/fs-50n} {1/fs})
+RG1 gs1 g1 10
+D1 0 vd1 DFAST
+RL1 vd1 x1 0.05
+L1 x1 y1 {LF}
+RSL1 y1 vo 0.01
+
+* ---- fasa 2 (tergeser setengah periode) ----
+RSD2 ed dr2 0.01
+X2 dr2 g2 vd2 MOSFET
+VG2 gs2 vd2 DC 0 PULSE(0 12 {0.5/fs} 50n 50n {d/fs-50n} {1/fs})
+RG2 gs2 g2 10
+D2 0 vd2 DFAST
+RL2 vd2 x2 0.05
+L2 x2 y2 {LF}
+RSL2 y2 vo 0.01
+
+.model DFAST D(IS=1e-9 N=1.5 RS=10m CJO=200p TT=30n BV=200 IBV=1e-6)
+C1 vo 0 {CF}
+R1 vo 0 {RO}
+
+.options method=gear
+.tran 0.1u 20m 0 0.1u
+.meas tran Vo_rata AVG v(vo) FROM=18m TO=20m
+.meas tran IL1_rata AVG par('(v(y1)-v(vo))/0.01') FROM=18m TO=20m
+.meas tran IL1_pp PP par('(v(y1)-v(vo))/0.01') FROM=18m TO=20m
+.meas tran IL2_rata AVG par('(v(y2)-v(vo))/0.01') FROM=18m TO=20m
+.meas tran IL2_pp PP par('(v(y2)-v(vo))/0.01') FROM=18m TO=20m
+.meas tran IO_pp PP par('(v(y1)-v(vo))/0.01+(v(y2)-v(vo))/0.01') FROM=18m TO=20m
+.meas tran Vo_pp PP v(vo) FROM=18m TO=20m
+.end
