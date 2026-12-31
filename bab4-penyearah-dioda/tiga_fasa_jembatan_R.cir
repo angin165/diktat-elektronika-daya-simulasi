@@ -18,7 +18,7 @@ VW  w 0 SIN(0 {VM} {F} 0 0 -240)
 RSU u ua {RS}
 RSV v va {RS}
 RSW w wa {RS}
-* Jembatan dioda (penomoran seperti Gambar IV.30): D1, D3, D5 ke rel positif p;
+* Jembatan dioda (penomoran seperti Gambar IV.26): D1, D3, D5 ke rel positif p;
 * D2, D4, D6 dari rel negatif n ke fasa u, v, w
 D1  ua p DGEN
 D3  va p DGEN
