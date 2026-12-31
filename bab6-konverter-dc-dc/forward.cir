@@ -1,0 +1,59 @@
+* Konverter forward dengan belitan ketiga untuk demagnetisasi (Gambar VI.29b dan VI.30)
+* forward.cir (pasangan dari forward.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja sakelar (d < 0,5 karena N1 = N3), fs : frekuensi penyaklaran (Hz)
+* Trafo tiga belitan N1:N2:N3 = 1:1:1, induktansi magnetisasi Lm = 2 mH (setiap belitan 2 mH),
+*   koefisien kopling primer-belitan ketiga 0,9999 (dililit bersama/bifilar), primer-sekunder dan belitan ketiga-sekunder juga 0,9999 (induktansi bocor sekitar 0,2 uH).
+* Mode kontinu ideal: Vo = Ed (N2/N1) d = 12 V untuk d = 0,25. Tegangan sakelar saat demagnetisasi: Ed (1 + N1/N3) = 2 Ed.
+* Titik (dot) belitan: primer di vdr, sekunder di vy (anoda D1), belitan ketiga di vt (ke ground melalui RS3).
+.param Ed=48 d=0.25 fs=20k
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* resistor ukur arus masukan id (negatif saat energi magnetisasi dikembalikan ke sumber)
+RSD ed vdr 0.01
+* belitan primer N1 (L1), belitan ketiga N3 (L2) dan belitan sekunder N2 (L3)
+L1 vdr x 2m
+L2 t u 2m
+L3 y 0 2m
+K1 L1 L2 0.9999
+K2 L1 L3 0.9999
+K3 L2 L3 0.9999
+* sakelar S (MOSFET) dan resistor ukur arus sakelar
+X1 x g sw MOSFET
+RSW sw 0 0.01
+* snubber RC (22 ohm + 2,2 nF) pada sakelar: memperlambat kenaikan tegangan sakelar saat OFF sehingga arus
+* sekunder sempat berpindah dari D1 ke D2 dan tidak timbul lonjakan tegangan akibat induktansi bocor
+RSN x sn 22
+CSN sn 0 2.2n
+VG gs 0 DC 0 PULSE(0 12 0 50n 50n {d/fs} {1/fs})
+RG gs g 10
+* belitan ketiga: titik di vt (ke ground melalui resistor ukur RS3), ujung lainnya vu ke anoda D3, katoda D3 ke vdr;
+* D3 mengembalikan energi magnetisasi ke sumber saat sakelar OFF
+RS3 0 t 0.01
+D3 u vdr DOUT
+* sisi sekunder: resistor ukur arus D1, dioda D1, dioda freewheeling D2, induktor Lx, kapasitor dan beban
+RSS y yd 0.01
+D1 yd p DOUT
+D2 0 p DOUT
+LX p lx 300u
+RSL lx vo 0.01
+C1 vo 0 220u
+R1 vo 0 6
+.model DOUT D(IS=1e-9 N=1.8 RS=10m CJO=200p M=0.5 VJ=0.7 BV=1000 IBV=1u)
+
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10
+.tran 0.1u 30m 0 0.1u
+.meas tran Vo_rata AVG v(vo) FROM=28m TO=30m
+.meas tran Vo_prev AVG v(vo) FROM=22m TO=24m
+.meas tran Vo_pp PP v(vo) FROM=28m TO=30m
+.meas tran ID_rata AVG par('(v(ed)-v(vdr))/0.01') FROM=28m TO=30m
+.meas tran ILX_rata AVG par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.meas tran ILX_pp PP par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.meas tran I3_max MAX par('-v(t)/0.01') FROM=28m TO=30m
+.meas tran I3_rata AVG par('-v(t)/0.01') FROM=28m TO=30m
+.meas tran VSW_max MAX v(x) FROM=28m TO=30m
+.meas tran ILM_max MAX par('(v(ed)-v(vdr))/0.01-2*v(t)/0.01-(v(y)-v(yd))/0.01') FROM=28m TO=30m
+.meas tran ILM_maxprev MAX par('(v(ed)-v(vdr))/0.01-2*v(t)/0.01-(v(y)-v(yd))/0.01') FROM=22m TO=24m
+.meas tran ILX_min MIN par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.end
