@@ -1,0 +1,71 @@
+* Konverter push-pull (Gambar VI.31a)
+* push_pull.cir (pasangan dari push_pull.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja setiap sakelar (d < 0,5), fs : frekuensi penyaklaran setiap sakelar (Hz)
+* Trafo: primer bercabang tengah (dua belitan Np) dan sekunder bercabang tengah (dua belitan Ns), Np:Ns = 2:1.
+*   Setiap belitan primer 2 mH (induktansi magnetisasi), setiap belitan sekunder 0,5 mH, koefisien kopling 0,9999.
+* Mode kontinu ideal: Vo = 2 Ed (Ns/Np) d = 12 V untuk d = 0,25. Tegangan sakelar saat OFF: 2Ed.
+* S1 dan S2 menyala bergantian; pulsa VG2 tertunda setengah periode terhadap VG1.
+.param Ed=48 d=0.25 fs=20k
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* resistor ukur arus masukan id; tegangan masukan masuk melalui cabang tengah primer (simpul vdr)
+RSD ed vdr 0.01
+* belitan primer P1 (titik di va) dan P2 (titik di vdr), dihubungkan seri searah
+LP1 a vdr 2m
+LP2 vdr b 2m
+* belitan sekunder S1 (titik di vx) dan S2 (titik di cabang tengah = ground sisi sekunder), dihubungkan seri searah
+LS1 x 0 0.5m
+LS2 0 y 0.5m
+K12 LP1 LP2 0.9999
+K13 LP1 LS1 0.9999
+K14 LP1 LS2 0.9999
+K23 LP2 LS1 0.9999
+K24 LP2 LS2 0.9999
+K34 LS1 LS2 0.9999
+* sakelar S1, S2 (MOSFET) dengan dioda antiparalel D1, D2 dan resistor ukur arus sakelar
+X1 a g1 s1 MOSFET
+D1 s1 a DOUT
+RSW1 s1 0 0.01
+X2 b g2 s2 MOSFET
+D2 s2 b DOUT
+RSW2 s2 0 0.01
+* snubber RC (22 ohm + 2,2 nF) pada setiap sakelar: memperlambat kenaikan tegangan sakelar saat OFF sehingga
+* tidak timbul lonjakan tegangan besar akibat induktansi bocor
+RN1 a n1 22
+CN1 n1 0 2.2n
+RN2 b n2 22
+CN2 n2 0 2.2n
+VG1 gs1 0 DC 0 PULSE(0 12 0 50n 50n {d/fs} {1/fs})
+RG1 gs1 g1 10
+VG2 gs2 0 DC 0 PULSE(0 12 {0.5/fs} 50n 50n {d/fs} {1/fs})
+RG2 gs2 g2 10
+* sisi sekunder: resistor ukur arus dioda, dioda D3 dan D4, induktor Lx, kapasitor dan beban
+RS3 x x3 0.01
+D3 x3 p DOUT
+RS4 y y4 0.01
+D4 y4 p DOUT
+LX p lx 300u
+RSL lx vo 0.01
+C1 vo 0 220u
+R1 vo 0 6
+.model DOUT D(IS=1e-9 N=1.8 RS=10m CJO=200p M=0.5 VJ=0.7 BV=1000 IBV=1u)
+
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10
+.tran 0.1u 30m 0 0.1u
+.meas tran Vo_rata AVG v(vo) FROM=28m TO=30m
+.meas tran Vo_prev AVG v(vo) FROM=22m TO=24m
+.meas tran Vo_pp PP v(vo) FROM=28m TO=30m
+.meas tran ID_rata AVG par('(v(ed)-v(vdr))/0.01') FROM=28m TO=30m
+.meas tran ILX_rata AVG par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.meas tran ILX_pp PP par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.meas tran ILX_min MIN par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.meas tran ISW1_rata AVG par('v(s1)/0.01') FROM=28m TO=30m
+.meas tran ISW2_rata AVG par('v(s2)/0.01') FROM=28m TO=30m
+.meas tran VSW1_max MAX v(a) FROM=28m TO=30m
+.meas tran VSW2_max MAX v(b) FROM=28m TO=30m
+.meas tran ILM_rata AVG par('v(s2)/0.01-v(s1)/0.01+0.5*((v(y)-v(y4))/0.01-(v(x)-v(x3))/0.01)') FROM=28m TO=30m
+.meas tran ILM_pp PP par('v(s2)/0.01-v(s1)/0.01+0.5*((v(y)-v(y4))/0.01-(v(x)-v(x3))/0.01)') FROM=28m TO=30m
+.meas tran ILM_prev AVG par('v(s2)/0.01-v(s1)/0.01+0.5*((v(y)-v(y4))/0.01-(v(x)-v(x3))/0.01)') FROM=22m TO=24m
+.end
