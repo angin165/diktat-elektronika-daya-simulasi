@@ -1,0 +1,52 @@
+* Konverter flyback (Gambar VI.28)
+* flyback.cir (pasangan dari flyback.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja sakelar, fs : frekuensi penyaklaran (Hz)
+* Trafo: N1:N2 = 2:1, induktansi magnetisasi sisi primer Lm = 1 mH (L1), L2 = Lm (N2/N1)^2 = 250 uH,
+*   koefisien kopling k = 0,998 (induktansi bocor sekitar 0,4 % dari Lm, sekitar 4 uH total dilihat dari primer).
+* Mode kontinu ideal: Vo = Ed (N2/N1) d/(1 - d) = 12 V untuk d = 1/3.
+* Titik (dot) belitan: primer di simpul vdr, sekunder di ground, sehingga dioda D1 OFF saat sakelar ON.
+.param Ed=48 d=0.333 fs=20k
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* resistor ukur arus masukan id
+RSD ed vdr 0.01
+* belitan primer (titik di vdr) dan sekunder (titik di ground)
+L1 vdr x 1m
+L2 0 y 250u
+K1 L1 L2 0.998
+* sakelar S (MOSFET) dan resistor ukur arus sakelar
+X1 x g sw MOSFET
+RSW sw 0 0.01
+* snubber RC (2,7 kohm + 1 nF) pada sakelar: meredam osilasi antara Lm dan kapasitansi sakelar (sekitar 430 kHz)
+* yang muncul pada mode diskontinu saat sakelar dan dioda sama-sama OFF; hapus RSN dan CSN untuk melihat osilasi tersebut
+RSN x sn 2.7k
+CSN sn 0 1n
+VG gs 0 DC 0 PULSE(0 12 0 50n 50n {d/fs} {1/fs})
+RG gs g 10
+* clamp RCD pada belitan primer: menyerap energi induktansi bocor saat sakelar OFF
+DC1 x vc DCL
+RC1 vc vdr 4.7k
+CC1 vc vdr 100n
+* sisi sekunder: resistor ukur arus dioda, dioda output, kapasitor dan beban
+RSS y yd 0.01
+D1 yd vo DOUT
+C1 vo 0 220u
+R1 vo 0 6
+.model DCL D(IS=1e-9 N=1.8 RS=10m CJO=200p M=0.5 VJ=0.7 BV=1000 IBV=1u)
+.model DOUT D(IS=1e-9 N=1.8 RS=10m CJO=200p M=0.5 VJ=0.7 BV=1000 IBV=1u)
+
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10
+.tran 0.1u 40m 0 0.1u
+.meas tran Vo_rata AVG v(vo) FROM=38m TO=40m
+.meas tran Vo_prev AVG v(vo) FROM=30m TO=32m
+.meas tran Vo_pp PP v(vo) FROM=38m TO=40m
+.meas tran ID_rata AVG par('(v(ed)-v(vdr))/0.01') FROM=38m TO=40m
+.meas tran ILM_max MAX par('(v(ed)-v(vdr))/0.01') FROM=38m TO=40m
+.meas tran IS_min MIN par('v(sw)/0.01') FROM=38m TO=40m
+.meas tran IDIO_max MAX par('(v(y)-v(yd))/0.01') FROM=38m TO=40m
+.meas tran IDIO_min MIN par('(v(y)-v(yd))/0.01') FROM=38.02m TO=40m
+.meas tran VSW_max MAX v(x) FROM=38m TO=40m
+.meas tran VC_rata AVG par('v(vc)-v(vdr)') FROM=38m TO=40m
+.end

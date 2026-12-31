@@ -97,6 +97,7 @@ frekuensi penyaklaran `fs` diatur pada blok SpicePar.
 | `bab6-konverter-dc-dc/buck_dua_fasa` | Konverter buck dua fasa (pergeseran penyaklaran 180°) | *E*d = 48 V, *d* = 0,25, *f*s = 20 kHz, *L* = 300 µH tiap fasa, *C* = 100 µF, beban 1,2 Ω |
 | `bab6-konverter-dc-dc/dua_kuadran` | Konverter DC-DC dua kuadran dengan beban motor DC (motoring dan braking) | *E*d = 48 V, *d* = 0,5, *f*s = 20 kHz, motor *R* = 1 Ω, *L* = 5 mH, *e*a = 20 V, waktu mati 0,5 µs |
 | `bab6-konverter-dc-dc/empat_kuadran` | Konverter DC-DC empat kuadran (jembatan penuh) dengan beban motor DC dan PWM unipolar | *E*d = 48 V, *m* = 0,5, *f*s = 20 kHz, motor *R* = 1 Ω, *L* = 5 mH, *e*a = 20 V, waktu mati 0,5 µs, DC-link 100 µF |
+| `bab6-konverter-dc-dc/flyback` | Konverter flyback mode kontinu dan diskontinu, dengan clamp RCD dan snubber RC | *E*d = 48 V, *d* = 0,333, *f*s = 20 kHz, *N*1:*N*2 = 2:1, *L*m = 1 mH, *k* = 0,998, *C* = 220 µF, *R* = 6 Ω |
 
 ## Cara memakai (ringkas)
 
