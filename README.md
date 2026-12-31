@@ -95,6 +95,7 @@ frekuensi penyaklaran `fs` diatur pada blok SpicePar.
 | `bab6-konverter-dc-dc/buck_boost` | Konverter buck-boost, mode konduksi kontinu (output berpolaritas negatif) | *E*d = 12 V, *d* = 0,6, *f*s = 20 kHz, *L* = 300 µH, *C* = 220 µF, beban 9 Ω |
 | `bab6-konverter-dc-dc/cuk` | Konverter Cuk (susunan Gambar VI.21, induktor L2 di jalur bawah) | *E*d = 12 V, *d* = 0,6, *f*s = 20 kHz, *L*1 = *L*2 = 300 µH, *C* = 10 µF, *C*d = 220 µF, beban 9 Ω |
 | `bab6-konverter-dc-dc/buck_dua_fasa` | Konverter buck dua fasa (pergeseran penyaklaran 180°) | *E*d = 48 V, *d* = 0,25, *f*s = 20 kHz, *L* = 300 µH tiap fasa, *C* = 100 µF, beban 1,2 Ω |
+| `bab6-konverter-dc-dc/dua_kuadran` | Konverter DC-DC dua kuadran dengan beban motor DC (motoring dan braking) | *E*d = 48 V, *d* = 0,5, *f*s = 20 kHz, motor *R* = 1 Ω, *L* = 5 mH, *e*a = 20 V, waktu mati 0,5 µs |
 
 ## Cara memakai (ringkas)
 

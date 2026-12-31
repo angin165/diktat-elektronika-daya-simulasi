@@ -1,0 +1,40 @@
+* Konverter DC-DC dua kuadran dengan beban motor DC (Gambar VI.25a dan VI.26)
+* dua_kuadran.cir (pasangan dari dua_kuadran.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja sakelar S1, fs : frekuensi penyaklaran (Hz)
+*   Ea : GGL motor (V), RA : resistansi jangkar (ohm), LA : induktansi jangkar (H)
+* S1 dan S2 disaklar bergantian (komplementer) dengan waktu mati 0,5 us; D1, D2 dioda antiparalel.
+* vo rata-rata = d Ed; arus rata-rata io = (d Ed - Ea)/RA: positif (motoring) bila d Ed > Ea,
+* negatif (braking, energi kembali ke sumber) bila d Ed < Ea.
+.param Ed=48 d=0.5 fs=20k Ea=20 RA=1 LA=5m TD=0.5u
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* resistor ukur arus masukan id (negatif = energi kembali ke sumber)
+RSD ed dr 0.01
+* sakelar atas S1 dengan dioda antiparalel D1, penggerak gate terhadap source (simpul m)
+X1 dr g1 m MOSFET
+D1 m dr DFAST
+VG1 gs1 m DC 0 PULSE(0 12 0 50n 50n {d/fs-TD} {1/fs})
+RG1 gs1 g1 10
+* sakelar bawah S2 dengan dioda antiparalel D2, penggerak gate terhadap ground
+X2 m g2 0 MOSFET
+D2 0 m DFAST
+VG2 gs2 0 DC 0 PULSE(0 12 {d/fs} 50n 50n {(1-d)/fs-TD} {1/fs})
+RG2 gs2 g2 10
+.model DFAST D(IS=1e-9 N=1.5 RS=10m CJO=200p TT=30n BV=200 IBV=1e-6)
+* beban motor DC: resistor ukur arus io, resistansi dan induktansi jangkar, GGL ea
+RSO m a 0.01
+RA1 a b {RA}
+LA1 b c {LA}
+VEA c 0 DC {Ea}
+
+* toleransi dilonggarkan (maxord, abstol, vntol, gmin) agar simulasi tidak berhenti dengan pesan
+* "timestep too small" saat komutasi kedua sakelar
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10
+.tran 0.1u 30m 0 0.1u
+.meas tran Vo_rata AVG v(m) FROM=28m TO=30m
+.meas tran IO_rata AVG par('(v(m)-v(a))/0.01') FROM=28m TO=30m
+.meas tran IO_pp PP par('(v(m)-v(a))/0.01') FROM=28m TO=30m
+.meas tran ID_rata AVG par('(v(ed)-v(dr))/0.01') FROM=28m TO=30m
+.end
