@@ -1,0 +1,63 @@
+* Konverter DC-DC empat kuadran (jembatan penuh) dengan beban motor DC, PWM unipolar (Gambar VI.25b dan VI.27)
+* empat_kuadran.cir (pasangan dari empat_kuadran.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), m : indeks modulasi (vkontrol/puncak pembawa, -1 < m < 1), fs : frekuensi pembawa (Hz)
+*   Ea : GGL motor (V), RA : resistansi jangkar (ohm), LA : induktansi jangkar (H), TD : waktu mati (s)
+* PWM unipolar: kaki A (S1, S2) dibandingkan dengan +vkontrol, kaki B (S3, S4) dengan -vkontrol.
+* Hasilnya setara dengan pulsa terpusat dengan faktor kerja S1 = (1 + m)/2 dan S3 = (1 - m)/2.
+* vo = vA - vB, rata-rata m Ed; tegangan output berpulsa dengan frekuensi 2 fs.
+* Kuadran: io = (m Ed - Ea)/RA; m dan Ea dapat positif atau negatif.
+.param Ed=48 m=0.5 fs=20k Ea=20 RA=1 LA=5m TD=0.5u
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* resistor ukur arus masukan id (negatif = energi kembali ke sumber)
+RSD ed dr 0.01
+* kapasitor DC-link CD (100 uF, ESR 10 mohm) pada sisi DC jembatan: menjaga tegangan vdr tidak berubah
+* mendadak saat komutasi, sehingga simulasi tidak berhenti dengan pesan "timestep too small" di simpul vdr
+CD dr cd 100u
+RCD cd 0 10m
+
+* ---- kaki A: S1 (atas), S2 (bawah) ----
+X1 dr g1 va MOSFET
+D1 va dr DFAST
+VG1 gs1 va DC 0 PULSE(0 12 {(1-m)/(4*fs)} 50n 50n {(1+m)/(2*fs)-TD} {1/fs})
+RG1 gs1 g1 10
+X2 va g2 0 MOSFET
+D2 0 va DFAST
+VG2 gs2 0 DC 0 PULSE(0 12 {(3+m)/(4*fs)} 50n 50n {(1-m)/(2*fs)-TD} {1/fs})
+RG2 gs2 g2 10
+
+* ---- kaki B: S3 (atas), S4 (bawah) ----
+X3 dr g3 vb MOSFET
+D3 vb dr DFAST
+VG3 gs3 vb DC 0 PULSE(0 12 {(1+m)/(4*fs)} 50n 50n {(1-m)/(2*fs)-TD} {1/fs})
+RG3 gs3 g3 10
+X4 vb g4 0 MOSFET
+D4 0 vb DFAST
+VG4 gs4 0 DC 0 PULSE(0 12 {(3-m)/(4*fs)} 50n 50n {(1+m)/(2*fs)-TD} {1/fs})
+RG4 gs4 g4 10
+
+.model DFAST D(IS=1e-9 N=1.8 RS=10m CJO=200p M=0.5 VJ=0.7 BV=1000 IBV=1u)
+* beban motor DC di antara kaki A dan kaki B: resistor ukur arus io, jangkar R-L dan GGL ea
+RSO va a 0.01
+RA1 a b1 {RA}
+LA1 b1 c {LA}
+VEA c vb DC {Ea}
+
+* snubber RC (1 kohm + 4,7 nF) dari titik tengah setiap kaki ke ground. Tanpa snubber, komutasi dioda-MOSFET
+* tanpa induktansi rangkaian membuat langkah waktu simulasi menjadi sangat kecil dan simulasi sangat lambat
+RSA va sa 1k
+CSA sa 0 4.7n
+RSB vb sb 1k
+CSB sb 0 4.7n
+
+* toleransi dilonggarkan (maxord, abstol, vntol, gmin) agar simulasi tidak berhenti dengan pesan
+* "timestep too small" saat komutasi sakelar
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10
+.tran 0.1u 30m 0 0.1u
+.meas tran Vo_rata AVG par('v(va)-v(vb)') FROM=28m TO=30m
+.meas tran IO_rata AVG par('(v(va)-v(a))/0.01') FROM=28m TO=30m
+.meas tran IO_pp PP par('(v(va)-v(a))/0.01') FROM=28m TO=30m
+.meas tran ID_rata AVG par('(v(ed)-v(dr))/0.01') FROM=28m TO=30m
+.end
