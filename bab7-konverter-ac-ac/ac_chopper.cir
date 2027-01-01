@@ -1,0 +1,50 @@
+* AC chopper satu fasa, beban RL (Gambar VII.7)
+* File: ac_chopper.cir (pasangan dari ac_chopper.sch)
+* Diktat Elektronika Daya - Bab 7
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   d  : rasio kerja sakelar seri S1, S2 (0..1)
+*   fs : frekuensi penyaklaran (Hz)
+*   TD : waktu mati antara S1/S2 dan S3/S4 (s)
+.param d=0.5 fs=2k TD=0.5u
+.include mosfet.lib
+
+* Sumber 311 V puncak (220 V rms), 50 Hz, dengan filter masukan Ls-Cs
+V1 vs 0 DC 0 sin(0 311 50 0 0)
+LS vs v1 6m
+CS v1 0 10u
+* Sakelar seri dua arah: S1 di kutub positif, S2 di kutub negatif (MOSFET pin D G S, dengan dioda antiparalel)
+* arus positif: kanal S1 dan dioda S2; arus negatif: kanal S2 dan dioda S1
+X1 v1 g1 vo MOSFET
+D1 vo v1 DFAST
+X2 0 g2 vn MOSFET
+D2 vn 0 DFAST
+* Sakelar jalur bebas dua arah: S3 dan S4 saling membelakangi (source bersama di simpul m)
+X3 vo g3 m MOSFET
+D3 m vo DFAST
+X4 vn g4 m MOSFET
+D4 m vn DFAST
+* Sinyal gate 12 V: S1 dan S2 konduksi selama d/fs, S3 dan S4 selama sisa periode; waktu mati TD di antaranya
+VG1 g1 vo DC 0 PULSE(0 12 {TD} 50n 50n {d/fs-TD} {1/fs})
+VG2 g2 vn DC 0 PULSE(0 12 {TD} 50n 50n {d/fs-TD} {1/fs})
+VG3 g3 m DC 0 PULSE(0 12 {d/fs+TD} 50n 50n {(1-d)/fs-2*TD} {1/fs})
+VG4 g4 m DC 0 PULSE(0 12 {d/fs+TD} 50n 50n {(1-d)/fs-2*TD} {1/fs})
+* Beban RL: R = 50 ohm, L = 50 mH
+R1 vo x 50
+L1 x vn 50m
+* Snubber RC pada beban: menyerap arus induktif beban selama waktu mati (ketika keempat sakelar padam)
+RSN vo y 10
+CSN y vn 100n
+
+.model DFAST D(IS=1e-9 N=1.8 RS=10m CJO=200p M=0.5 VJ=0.7 BV=1000 IBV=1u)
+* Metode integrasi Gear: menghindari osilasi numerik saat sakelar berpindah
+.options method=gear
+.tran 1u 100m
+.meas tran Vs_rms RMS v(vs) FROM=60m TO=100m
+.meas tran Vo_rms RMS par('v(vo)-v(vn)') FROM=60m TO=100m
+.meas tran Io_rms RMS par('v(vo,x)/50') FROM=60m TO=100m
+.meas tran V1_maks MAX v(v1) FROM=60m TO=100m
+.meas tran Vo_maks MAX par('abs(v(vo)-v(vn))') FROM=60m TO=100m
+.end

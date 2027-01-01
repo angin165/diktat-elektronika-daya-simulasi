@@ -1,0 +1,12 @@
+* mosfet.lib - model MOSFET daya kanal-n untuk simulasi Bab 6 Diktat Elektronika Daya
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* Subrangkaian MOSFET dengan pin D (drain), G (gate), S (source).
+* Model VDMOS ngspice (MOSFET daya vertikal) sudah memuat dioda body antara S dan D.
+* Nilai model dipilih agar mewakili MOSFET 100 V kelas umum (bukan tipe komersial tertentu):
+*   tegangan ambang Vto = 3 V, resistansi konduksi sekitar 35 mohm pada VGS = 12 V,
+*   kapasitansi gate-source 1 nF, gate-drain 40-400 pF, kapasitansi dioda body 300 pF.
+.SUBCKT MOSFET D G S
+M1 D G S MPWR
+.MODEL MPWR VDMOS(Vto=3 Kp=30 Rd=20m Rs=10m Rg=2 Cgs=1n Cgdmax=400p Cgdmin=40p A=0.5
++ Cjo=300p Is=1e-11 N=1.2 Rb=20m Tt=50n)
+.ENDS MOSFET

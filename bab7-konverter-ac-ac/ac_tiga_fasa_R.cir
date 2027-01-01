@@ -1,0 +1,47 @@
+* Konverter AC-AC tiga fasa dengan kendali fasa, beban R hubung bintang tanpa netral (Gambar VII.5)
+* File: ac_tiga_fasa_R.cir (pasangan dari ac_tiga_fasa_R.sch)
+* Diktat Elektronika Daya - Bab 7
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat), diukur dari persilangan nol tegangan fasa masing-masing
+*   f     : frekuensi sumber (Hz)
+*   RL    : resistansi beban per fasa (ohm)
+.param alpha=90 f=50 RL=100
+.include scr.lib
+
+* Sumber tiga fasa 220/380 V: 311 V puncak per fasa, simpul sumber sa, sb, sc; titik netral sumber N = ground
+VA sa 0 DC 0 sin(0 311 {f} 0 0 0)
+VB sb 0 DC 0 sin(0 311 {f} 0 0 -120)
+VC sc 0 DC 0 sin(0 311 {f} 0 0 -240)
+* Sepasang thyristor antiparalel tiap fasa (pin A G K); urutan penyalaan T1-T2-T3-T4-T5-T6 berselang 60 derajat
+* fasa A: T1 (sa ke a), T4 (a ke sa); fasa B: T3 (sb ke b), T6 (b ke sb); fasa C: T5 (sc ke c), T2 (c ke sc)
+X1 sa g1 a SCR
+X4 a g4 sa SCR
+X3 sb g3 b SCR
+X6 b g6 sb SCR
+X5 sc g5 c SCR
+X2 c g2 sc SCR
+* Sumber arus gate (dari katoda ke gate): 50 mA selama setengah periode, dimulai pada alpha + k*60 derajat
+* (sinyal gate dipertahankan sepanjang sudut konduksi yang mungkin, seperti pada Hart, Contoh 5-4)
+IG1 a g1 DC 0 PULSE(0 50m {(alpha+0)/360/f} 1u 1u {0.5/f-10u} {1/f})
+IG2 sc g2 DC 0 PULSE(0 50m {(alpha+60)/360/f} 1u 1u {0.5/f-10u} {1/f})
+IG3 b g3 DC 0 PULSE(0 50m {(alpha+120)/360/f} 1u 1u {0.5/f-10u} {1/f})
+IG4 sa g4 DC 0 PULSE(0 50m {(alpha+180)/360/f} 1u 1u {0.5/f-10u} {1/f})
+IG5 c g5 DC 0 PULSE(0 50m {(alpha+240)/360/f} 1u 1u {0.5/f-10u} {1/f})
+IG6 sb g6 DC 0 PULSE(0 50m {(alpha+300)/360/f} 1u 1u {0.5/f-10u} {1/f})
+* Beban R hubung bintang, titik bintang n tidak dihubungkan ke netral sumber
+RA a n {RL}
+RB b n {RL}
+RC c n {RL}
+* Resistor bantu simulasi 10 Mohm dari n ke ground: memberi referensi DC bagi titik n (arusnya dapat diabaikan)
+RN n 0 10Meg
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+.tran 10u 100m
+.meas tran Vs_fasa_rms RMS v(sa) FROM=60m TO=100m
+.meas tran Van_beban_rms RMS par('v(a)-v(n)') FROM=60m TO=100m
+.meas tran Vab_beban_rms RMS par('v(a)-v(b)') FROM=60m TO=100m
+.end

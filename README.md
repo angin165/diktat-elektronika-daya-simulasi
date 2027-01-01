@@ -114,6 +114,8 @@ Sumber 220 V rms, 50 Hz. Sudut penyalaan diatur dengan parameter `alpha` (deraja
 | `bab7-konverter-ac-ac/ac_siklus_integral` | Konverter AC-AC satu fasa dengan kendali siklus integral, beban R | *n* = 3 siklus ON, *m* = 2 siklus OFF, *R* = 100 Ω |
 | `bab7-konverter-ac-ac/ac_kendali_fasa_R` | Konverter AC-AC satu fasa dengan kendali fasa, beban R | *α* = 60°, *R* = 100 Ω |
 | `bab7-konverter-ac-ac/ac_kendali_fasa_RL` | Konverter AC-AC satu fasa dengan kendali fasa, beban RL (pulsa gate lebar, snubber RC bantu simulasi pada beban) | *α* = 90°, *R* = 50 Ω, *L* = 0,2 H, snubber 680 Ω + 4,7 µF |
+| `bab7-konverter-ac-ac/ac_tiga_fasa_R` | Konverter AC-AC tiga fasa dengan kendali fasa, beban R hubung bintang | *α* = 90° (dan 135°), *R* = 100 Ω per fasa |
+| `bab7-konverter-ac-ac/ac_chopper` | AC chopper satu fasa dengan MOSFET dan dioda antiparalel, filter masukan LC, beban RL (snubber RC bantu simulasi pada beban) | *d* = 0,5, *f*s = 2 kHz, *R* = 50 Ω, *L* = 50 mH, snubber 10 Ω + 100 nF |
 
 ## Cara memakai (ringkas)
 
