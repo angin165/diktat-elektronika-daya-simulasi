@@ -1,0 +1,75 @@
+* Konverter half-bridge (Gambar VI.31b)
+* half_bridge.cir (pasangan dari half_bridge.sch)
+* Parameter:
+*   Ed : tegangan masukan DC (V), d : faktor kerja setiap sakelar (d < 0,5), fs : frekuensi penyaklaran setiap sakelar (Hz)
+* Kapasitor pembagi CA = CB = 22 uF membuat titik tengah vc = Ed/2; resistor RBA = RBB = 10 kohm menyeimbangkan
+*   tegangan DC kedua kapasitor (tanpa resistor ini titik tengah tidak punya jalur DC).
+* Trafo: satu belitan primer Np (2 mH, induktansi magnetisasi) dan sekunder bercabang tengah (dua belitan Ns,
+*   masing-masing 2 mH), Np:Ns = 1:1, koefisien kopling 0,9999. Tegangan primer +Ed/2 (S1 ON) atau -Ed/2 (S2 ON).
+* Mode kontinu ideal: Vo = Ed (Ns/Np) d = 12 V untuk d = 0,25. Tegangan sakelar saat OFF: Ed.
+.param Ed=48 d=0.25 fs=20k
+.include mosfet.lib
+
+V1 ed 0 DC {Ed}
+* resistor ukur arus masukan id
+RSD ed vdr 0.01
+* kapasitor pembagi dan resistor penyeimbang
+CA vdr c 22u
+CB c 0 22u
+RBA vdr c 10k
+RBB c 0 10k
+* sakelar atas S1 (resistor ukur arus RSW1, dioda antiparalel D1, penggerak gate VG1 diacu ke titik tengah vm)
+RSW1 vdr d1 0.01
+X1 d1 g1 m MOSFET
+D1 m d1 DOUT
+VG1 gs1 m DC 0 PULSE(0 12 0 50n 50n {d/fs} {1/fs})
+RG1 gs1 g1 10
+* sakelar bawah S2 (resistor ukur arus RSW2, dioda antiparalel D2), pulsa VG2 tertunda setengah periode
+X2 m g2 s2 MOSFET
+D2 s2 m DOUT
+RSW2 s2 0 0.01
+VG2 gs2 0 DC 0 PULSE(0 12 {0.5/fs} 50n 50n {d/fs} {1/fs})
+RG2 gs2 g2 10
+* snubber RC (22 ohm + 2,2 nF) pada setiap sakelar: memperlambat kenaikan tegangan sakelar saat OFF sehingga
+* tidak timbul lonjakan tegangan besar akibat induktansi bocor
+RN1 vdr n1 22
+CN1 n1 m 2.2n
+RN2 m n2 22
+CN2 n2 0 2.2n
+* belitan primer (titik di vpm) antara titik tengah sakelar vm dan titik tengah kapasitor vc, dengan resistor ukur arus RSP
+RSP m pm 0.01
+LP pm c 2m
+* belitan sekunder bercabang tengah: S_a (titik di cabang tengah, ujung lain vta) dan S_b (titik di vtb), cabang tengah = ground sekunder
+LSA 0 ta 2m
+LSB tb 0 2m
+K1 LP LSA 0.9999
+K2 LP LSB 0.9999
+K3 LSA LSB 0.9999
+* sisi sekunder: resistor ukur arus dioda, dioda D3 dan D4, induktor Lx, kapasitor dan beban
+RS3 ta a3 0.01
+D3 a3 p DOUT
+RS4 tb b4 0.01
+D4 b4 p DOUT
+LX p lx 300u
+RSL lx vo 0.01
+C1 vo 0 220u
+R1 vo 0 6
+.model DOUT D(IS=1e-9 N=1.8 RS=10m CJO=200p M=0.5 VJ=0.7 BV=1000 IBV=1u)
+
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10
+.tran 0.1u 30m 0 0.1u
+.meas tran Vo_rata AVG v(vo) FROM=28m TO=30m
+.meas tran Vo_prev AVG v(vo) FROM=22m TO=24m
+.meas tran Vo_pp PP v(vo) FROM=28m TO=30m
+.meas tran ID_rata AVG par('(v(ed)-v(vdr))/0.01') FROM=28m TO=30m
+.meas tran ILX_rata AVG par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.meas tran ILX_pp PP par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.meas tran ILX_min MIN par('(v(lx)-v(vo))/0.01') FROM=28m TO=30m
+.meas tran ISW1_rata AVG par('(v(vdr)-v(d1))/0.01') FROM=28m TO=30m
+.meas tran ISW2_rata AVG par('v(s2)/0.01') FROM=28m TO=30m
+.meas tran IP_rata AVG par('(v(m)-v(pm))/0.01') FROM=28m TO=30m
+.meas tran VC_rata AVG v(c) FROM=28m TO=30m
+.meas tran VC_pp PP v(c) FROM=28m TO=30m
+.meas tran VM_max MAX v(m) FROM=28m TO=30m
+.meas tran VM_min MIN v(m) FROM=28m TO=30m
+.end

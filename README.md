@@ -100,6 +100,8 @@ frekuensi penyaklaran `fs` diatur pada blok SpicePar.
 | `bab6-konverter-dc-dc/flyback` | Konverter flyback mode kontinu dan diskontinu, dengan clamp RCD dan snubber RC | *E*d = 48 V, *d* = 0,333, *f*s = 20 kHz, *N*1:*N*2 = 2:1, *L*m = 1 mH, *k* = 0,998, *C* = 220 µF, *R* = 6 Ω |
 | `bab6-konverter-dc-dc/forward` | Konverter forward dengan belitan ketiga untuk demagnetisasi | *E*d = 48 V, *d* = 0,25, *f*s = 20 kHz, *N*1:*N*2:*N*3 = 1:1:1, *L*m = 2 mH, *L*x = 300 µH, *C* = 220 µF, *R* = 6 Ω |
 | `bab6-konverter-dc-dc/push_pull` | Konverter push-pull dengan primer dan sekunder bercabang tengah | *E*d = 48 V, *d* = 0,25 per sakelar, *f*s = 20 kHz, *N*p:*N*s = 2:1, *L*m = 2 mH, *L*x = 300 µH, *C* = 220 µF, *R* = 6 Ω |
+| `bab6-konverter-dc-dc/half_bridge` | Konverter half-bridge dengan kapasitor pembagi tegangan | *E*d = 48 V, *d* = 0,25 per sakelar, *f*s = 20 kHz, *C*A = *C*B = 22 µF, *N*p:*N*s = 1:1, *L*m = 2 mH, *L*x = 300 µH, *C* = 220 µF, *R* = 6 Ω |
+| `bab6-konverter-dc-dc/full_bridge` | Konverter full-bridge dengan sekunder bercabang tengah | *E*d = 48 V, *d* = 0,25 per pasangan sakelar, *f*s = 20 kHz, *N*p:*N*s = 2:1, *L*m = 2 mH, *L*x = 300 µH, *C* = 220 µF, *R* = 6 Ω |
 
 ## Cara memakai (ringkas)
 
