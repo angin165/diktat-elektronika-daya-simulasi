@@ -103,6 +103,18 @@ frekuensi penyaklaran `fs` diatur pada blok SpicePar.
 | `bab6-konverter-dc-dc/half_bridge` | Konverter half-bridge dengan kapasitor pembagi tegangan | *E*d = 48 V, *d* = 0,25 per sakelar, *f*s = 20 kHz, *C*A = *C*B = 22 µF, *N*p:*N*s = 1:1, *L*m = 2 mH, *L*x = 300 µH, *C* = 220 µF, *R* = 6 Ω |
 | `bab6-konverter-dc-dc/full_bridge` | Konverter full-bridge dengan sekunder bercabang tengah | *E*d = 48 V, *d* = 0,25 per pasangan sakelar, *f*s = 20 kHz, *N*p:*N*s = 2:1, *L*m = 2 mH, *L*x = 300 µH, *C* = 220 µF, *R* = 6 Ω |
 
+### Bab 7 - Konverter AC-AC (folder `bab7-konverter-ac-ac`)
+
+Rangkaian Bab 7 dengan thyristor memakai model `scr.lib` dan simbol di folder `scr`, sama seperti Bab 5; biarkan
+keduanya satu folder dengan file `.sch`. TRIAC pada naskah dimodelkan sebagai sepasang thyristor antiparalel.
+Sumber 220 V rms, 50 Hz. Sudut penyalaan diatur dengan parameter `alpha` (derajat) pada blok SpicePar.
+
+| File | Rangkaian | Parameter awal |
+|---|---|---|
+| `bab7-konverter-ac-ac/ac_siklus_integral` | Konverter AC-AC satu fasa dengan kendali siklus integral, beban R | *n* = 3 siklus ON, *m* = 2 siklus OFF, *R* = 100 Ω |
+| `bab7-konverter-ac-ac/ac_kendali_fasa_R` | Konverter AC-AC satu fasa dengan kendali fasa, beban R | *α* = 60°, *R* = 100 Ω |
+| `bab7-konverter-ac-ac/ac_kendali_fasa_RL` | Konverter AC-AC satu fasa dengan kendali fasa, beban RL (pulsa gate lebar, snubber RC bantu simulasi pada beban) | *α* = 90°, *R* = 50 Ω, *L* = 0,2 H, snubber 680 Ω + 4,7 µF |
+
 ## Cara memakai (ringkas)
 
 1. Pasang **Qucs-S** dan **ngspice** (lihat bagian Instalasi).

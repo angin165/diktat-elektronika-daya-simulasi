@@ -1,0 +1,40 @@
+* Konverter AC-AC satu fasa dengan kendali fasa, beban RL (Gambar VII.4)
+* File: ac_kendali_fasa_RL.cir (pasangan dari ac_kendali_fasa_RL.sch)
+* Diktat Elektronika Daya - Bab 7
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat)
+*   f     : frekuensi sumber (Hz)
+*   RL    : resistansi beban (ohm)
+*   LL    : induktansi beban (H); sudut beban theta = atan(2 pi f LL / RL) = 51,5 derajat
+.param alpha=90 f=50 RL=50 LL=0.2
+.include scr.lib
+
+* Sumber 311 V puncak (220 V rms)
+V1 vs 0 DC 0 sin(0 311 {f} 0 0)
+* Sepasang thyristor antiparalel (pin A G K): X1 = T1 untuk setengah siklus positif, X2 = T2 untuk setengah siklus negatif
+X1 vs g1 vo SCR
+X2 vo g2 vs SCR
+* Sumber arus gate (dari katoda ke gate): pulsa lebar 50 mA, dari alpha sampai 0,1 ms sebelum akhir setengah siklus.
+* Pulsa lebar diperlukan pada beban induktif: bila T1 masih konduksi saat T2 dipicu (alpha < theta),
+* T2 tetap menerima arus gate dan menyala begitu arus T1 mencapai nol.
+IG1 vo g1 DC 0 PULSE(0 50m {alpha/360/f} 1u 1u {(180-alpha)/360/f-0.1m} {1/f})
+IG2 vs g2 DC 0 PULSE(0 50m {(alpha+180)/360/f} 1u 1u {(180-alpha)/360/f-0.1m} {1/f})
+R1 vo x {RL}
+L1 x 0 {LL}
+* Snubber RC bantu simulasi pada beban: meredam osilasi antara induktansi beban dan kapasitor snubber
+* di dalam model thyristor setelah arus mencapai nol (tanpa ini vo berosilasi sekitar 530 Hz setelah beta)
+RSN vo d 680
+CSN d 0 4.7u
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+.tran 10u 200m
+.meas tran Vs_rms RMS v(vs) FROM=160m TO=200m
+.meas tran Vo_rms RMS v(vo) FROM=160m TO=200m
+.meas tran Io_rms RMS par('v(vo,x)/{RL}') FROM=160m TO=200m
+* Sudut pemadaman beta: saat arus beban turun melewati nol setelah T1 dinyalakan (periode 160-180 ms)
+.meas tran t_beta WHEN par('v(vo,x)')=0.05 FALL=1 FROM={160m+alpha/360/f+1m}
+.end

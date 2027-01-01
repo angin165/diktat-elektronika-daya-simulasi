@@ -1,0 +1,37 @@
+<Qucs Schematic 26.2.0>
+<Properties>
+  <View=-60,-60,60,60,1,0,0>
+  <Grid=10,10,1>
+  <DataSet=SCR.dat>
+  <DataDisplay=SCR.dpl>
+  <OpenDisplay=0>
+  <Script=SCR.m>
+  <RunScript=0>
+  <showFrame=0>
+  <FrameText0=Simbol thyristor (SCR) untuk scr.lib>
+  <FrameText1=Drawn By:>
+  <FrameText2=Date:>
+  <FrameText3=Revision:>
+</Properties>
+<Symbol>
+  <Line 0 -30 0 20 #000080 2 1>
+  <Line -12 -10 24 0 #000080 2 1>
+  <Line -12 -10 12 20 #000080 2 1>
+  <Line 12 -10 -12 20 #000080 2 1>
+  <Line -12 10 24 0 #000080 2 1>
+  <Line 0 10 0 20 #000080 2 1>
+  <Line -4 10 -16 10 #000080 2 1>
+  <Line -20 20 -10 0 #000080 2 1>
+  <.PortSym 0 -30 1 0>
+  <.PortSym -30 20 2 0>
+  <.PortSym 0 30 3 0>
+  <.ID 16 -10 X>
+</Symbol>
+<Components>
+</Components>
+<Wires>
+</Wires>
+<Diagrams>
+</Diagrams>
+<Paintings>
+</Paintings>

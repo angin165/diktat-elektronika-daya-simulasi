@@ -1,0 +1,32 @@
+* Konverter AC-AC satu fasa dengan kendali siklus integral, beban R (Gambar VII.2)
+* File: ac_siklus_integral.cir (pasangan dari ac_siklus_integral.sch)
+* Diktat Elektronika Daya - Bab 7
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   n  : jumlah siklus ON (thyristor konduksi)
+*   m  : jumlah siklus OFF (thyristor padam)
+*   f  : frekuensi sumber (Hz)
+*   RL : resistansi beban (ohm)
+.param n=3 m=2 f=50 RL=100
+.include scr.lib
+
+* Sumber 311 V puncak (220 V rms)
+V1 vs 0 DC 0 sin(0 311 {f} 0 0)
+* Sepasang thyristor antiparalel: X1 konduksi pada setengah siklus positif, X2 pada setengah siklus negatif (pin A G K)
+X1 vs g1 vo SCR
+X2 vo g2 vs SCR
+* Arus gate 50 mA diberikan terus selama jendela ON (n siklus), dihentikan 1 ms sebelum
+* akhir jendela agar thyristor tidak menyala lagi; periode kendali (n+m) siklus
+IG1 vo g1 DC 0 PULSE(0 50m 0 1u 1u {n/f-1m} {(n+m)/f})
+IG2 vs g2 DC 0 PULSE(0 50m 0 1u 1u {n/f-1m} {(n+m)/f})
+R1 vo 0 {RL}
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+.tran 10u 200m
+.meas tran Vs_rms RMS v(vs) FROM=100m TO=200m
+.meas tran Vo_rms RMS v(vo) FROM=100m TO=200m
+.meas tran Vo_off_maks MAX v(vo) FROM=160m TO=200m
+.end

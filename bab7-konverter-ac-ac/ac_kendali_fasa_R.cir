@@ -1,0 +1,31 @@
+* Konverter AC-AC satu fasa dengan kendali fasa, beban R (Gambar VII.3)
+* File: ac_kendali_fasa_R.cir (pasangan dari ac_kendali_fasa_R.sch)
+* Diktat Elektronika Daya - Bab 7
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+* Ubah parameter di bawah ini lalu jalankan ulang simulasi.
+*   alpha : sudut penyalaan thyristor (derajat)
+*   f     : frekuensi sumber (Hz)
+*   RL    : resistansi beban (ohm)
+.param alpha=60 f=50 RL=100
+.include scr.lib
+
+* Sumber 311 V puncak (220 V rms)
+V1 vs 0 DC 0 sin(0 311 {f} 0 0)
+* Sepasang thyristor antiparalel (pin A G K): X1 = T1 untuk setengah siklus positif, X2 = T2 untuk setengah siklus negatif
+X1 vs g1 vo SCR
+X2 vo g2 vs SCR
+* Sumber arus gate (dari katoda ke gate): pulsa 50 mA selama 50 us
+* T1 pada t = alpha/(360 f), T2 setengah periode kemudian, pada t = (alpha+180)/(360 f)
+IG1 vo g1 DC 0 PULSE(0 50m {alpha/360/f} 1u 1u 50u {1/f})
+IG2 vs g2 DC 0 PULSE(0 50m {(alpha+180)/360/f} 1u 1u 50u {1/f})
+R1 vo 0 {RL}
+
+* Metode integrasi Gear: menghindari osilasi numerik saat thyristor menyala dan padam
+.options method=gear
+.tran 10u 100m
+.meas tran Vs_rms RMS v(vs) FROM=60m TO=100m
+.meas tran Vo_rms RMS v(vo) FROM=60m TO=100m
+.meas tran P_beban AVG par('v(vo)*v(vo)/{RL}') FROM=60m TO=100m
+.end
