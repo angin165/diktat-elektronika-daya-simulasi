@@ -1,0 +1,41 @@
+* PWM pada inverter satu fasa jembatan penuh: skema bipolar dan unipolar, beban RL (Gambar VIII.21)
+* File: inv_pwm_jembatan_penuh.cir (pasangan dari inv_pwm_jembatan_penuh.sch)
+* Diktat Elektronika Daya - Bab 8
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+*   uni = 0: bipolar (S1,S4 dan S2,S3 berpasangan; vo = +Ed atau -Ed), mf sebaiknya ganjil
+*   uni = 1: unipolar (lengan b dibandingkan dengan -ref; vo = +Ed/0 atau -Ed/0), mf sebaiknya genap
+.param Ed=200 f=50 ma=0.8 mf=15 TD=1u uni=0
+.include mosfet.lib
+* Setiap MOSFET: pin D G S, dioda antiparalel = dioda body MOSFET; RG = resistor gate 10 ohm
+V1 p 0 DC {Ed}
+X1 p gg1 a MOSFET
+RG1 g1 gg1 10
+X2 a gg2 0 MOSFET
+RG2 g2 gg2 10
+X3 p gg3 b MOSFET
+RG3 g3 gg3 10
+X4 b gg4 0 MOSFET
+RG4 g4 gg4 10
+VREF ref 0 DC 0 sin(0 {ma} {f} 0 0 0)
+BTRI tri 0 V = 2/pi*asin(sin(2*pi*{mf*f}*time))
+BG1 g1 a V = 12*u(v(ref)-v(tri)-{4*mf*f*TD})
+BG2 g2 0 V = 12*u(v(tri)-v(ref)-{4*mf*f*TD})
+BG3 g3 b V = 12*u(-v(ref)-({2*uni-1})*v(tri)-{4*mf*f*TD})
+BG4 g4 0 V = 12*u(({2*uni-1})*v(tri)+v(ref)-{4*mf*f*TD})
+R1 a x 10
+L1 x b 20m
+* Snubber RC 22 ohm + 2,2 nF pada setiap sakelar: memperhalus perubahan tegangan saat komutasi
+RN1 p sn1 22
+CN1 sn1 a 2.2n
+RN2 a sn2 22
+CN2 sn2 0 2.2n
+RN3 p sn3 22
+CN3 sn3 b 2.2n
+RN4 b sn4 22
+CN4 sn4 0 2.2n
+* Opsi simulasi: metode Gear dan toleransi yang dilonggarkan agar simulasi stabil saat komutasi
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10 itl4=200 reltol=2e-3
+.tran 1u 60m
+.end

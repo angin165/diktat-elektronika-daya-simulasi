@@ -116,6 +116,13 @@ Sumber 220 V rms, 50 Hz. Sudut penyalaan diatur dengan parameter `alpha` (deraja
 | `bab7-konverter-ac-ac/ac_kendali_fasa_RL` | Konverter AC-AC satu fasa dengan kendali fasa, beban RL (pulsa gate lebar, snubber RC bantu simulasi pada beban) | *α* = 90°, *R* = 50 Ω, *L* = 0,2 H, snubber 680 Ω + 4,7 µF |
 | `bab7-konverter-ac-ac/ac_tiga_fasa_R` | Konverter AC-AC tiga fasa dengan kendali fasa, beban R hubung bintang | *α* = 90° (dan 135°), *R* = 100 Ω per fasa |
 | `bab7-konverter-ac-ac/ac_chopper` | AC chopper satu fasa dengan MOSFET dan dioda antiparalel, filter masukan LC, beban RL (snubber RC bantu simulasi pada beban) | *d* = 0,5, *f*s = 2 kHz, *R* = 50 Ω, *L* = 50 mH, snubber 10 Ω + 100 nF |
+| `bab8-inverter/inv_cabang_tengah` | Inverter satu fasa cabang tengah (center-tap), gelombang kotak, beban RL | *E*d = 200 V, *f* = 50 Hz, trafo 1:1 (10 H per belitan), *R* = 10 Ω, *L* = 20 mH |
+| `bab8-inverter/inv_setengah_jembatan` | Inverter satu fasa setengah jembatan, gelombang kotak, beban RL | *E*d = 200 V (±100 V), *f* = 50 Hz, *R* = 10 Ω, *L* = 20 mH |
+| `bab8-inverter/inv_jembatan_penuh_beta` | Inverter satu fasa jembatan penuh dengan sudut nol *β* | *E*d = 200 V, *f* = 50 Hz, *β* = 60°, *R* = 10 Ω, *L* = 20 mH |
+| `bab8-inverter/inv_tiga_fasa_enam_langkah` | Inverter tiga fasa enam langkah (180°), beban RL hubung bintang | *E*d = 200 V, *f* = 50 Hz, *R* = 10 Ω, *L* = 20 mH per fasa |
+| `bab8-inverter/inv_pwm_setengah_jembatan` | PWM sampel alami pada inverter setengah jembatan (komparator dengan sumber B) | *E*d = 200 V, *m*a = 0,8, *m*f = 15, *R* = 10 Ω, *L* = 20 mH |
+| `bab8-inverter/inv_pwm_jembatan_penuh` | PWM bipolar dan unipolar pada inverter jembatan penuh (parameter `uni`) | *E*d = 200 V, *m*a = 0,8, *m*f = 15 (bipolar) / 16 (unipolar), *R* = 10 Ω, *L* = 20 mH |
+| `bab8-inverter/inv_pwm_tiga_fasa` | PWM pada inverter tiga fasa, beban RL hubung bintang | *E*d = 200 V, *m*a = 0,8, *m*f = 15, *R* = 10 Ω, *L* = 20 mH per fasa |
 
 ## Cara memakai (ringkas)
 

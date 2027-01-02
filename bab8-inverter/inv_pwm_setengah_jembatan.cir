@@ -1,0 +1,42 @@
+* PWM sampel alami pada inverter satu fasa setengah jembatan, beban RL (Gambar VIII.15)
+* File: inv_pwm_setengah_jembatan.cir (pasangan dari inv_pwm_setengah_jembatan.sch)
+* Diktat Elektronika Daya - Bab 8
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+*   Ed : tegangan DC total (V), sumber dibagi dua +Ed/2 dan -Ed/2 terhadap titik tengah (ground)
+*   f  : frekuensi referensi = frekuensi keluaran (Hz)
+*   ma : rasio modulasi amplitudo (amplitudo referensi; amplitudo pembawa = 1 V)
+*   mf : rasio modulasi frekuensi (frekuensi pembawa = mf*f)
+*   TD : waktu mati antara S1 dan S2 (s)
+.param Ed=200 f=50 ma=0.8 mf=15 TD=1u
+.include mosfet.lib
+* RSW1, RSW2 = resistor 0,01 ohm untuk membaca arus sakelar S1 dan S2
+* Setiap MOSFET: pin D G S, dioda antiparalel = dioda body MOSFET; RG = resistor gate 10 ohm
+V1 p 0 DC {Ed/2}
+V2 0 nn DC {Ed/2}
+* Lengan sakelar: S1 (atas), S2 (bawah), dioda antiparalel = dioda body MOSFET
+RSW1 p d1 0.01
+X1 d1 gg1 a MOSFET
+RG1 g1 gg1 10
+X2 a gg2 s2 MOSFET
+RSW2 s2 nn 0.01
+RG2 g2 gg2 10
+* Sinyal referensi sinus dan pembawa segitiga (+-1 V, sinkron dengan referensi)
+VREF ref 0 DC 0 sin(0 {ma} {f} 0 0 0)
+BTRI tri 0 V = 2/pi*asin(sin(2*pi*{mf*f}*time))
+* Komparator: S1 ON bila ref > tri, S2 ON bila ref < tri; selisih 4*mf*f*TD memberi waktu mati TD
+BG1 g1 a V = 12*u(v(ref)-v(tri)-{4*mf*f*TD})
+BG2 g2 s2 V = 12*u(v(tri)-v(ref)-{4*mf*f*TD})
+* Beban RL: R = 10 ohm, L = 20 mH
+R1 a x 10
+L1 x 0 20m
+* Snubber RC 22 ohm + 2,2 nF pada setiap sakelar: memperhalus perubahan tegangan saat komutasi
+RN1 d1 sn1 22
+CN1 sn1 a 2.2n
+RN2 a sn2 22
+CN2 sn2 s2 2.2n
+* Opsi simulasi: metode Gear dan toleransi yang dilonggarkan agar simulasi stabil saat komutasi
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10 itl4=200 reltol=2e-3
+.tran 1u 60m
+.end

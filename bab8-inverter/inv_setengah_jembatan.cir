@@ -1,0 +1,31 @@
+* Inverter satu fasa setengah jembatan, gelombang kotak, beban RL (Gambar VIII.10)
+* File: inv_setengah_jembatan.cir (pasangan dari inv_setengah_jembatan.sch)
+* Diktat Elektronika Daya - Bab 8
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+.param Ed=200 f=50 TD=1u
+.include mosfet.lib
+* RSW1, RSW2 = resistor 0,01 ohm untuk membaca arus sakelar S1 dan S2 (termasuk arus dioda body)
+* Setiap MOSFET: pin D G S, dioda antiparalel = dioda body MOSFET; RG = resistor gate 10 ohm
+V1 p 0 DC {Ed/2}
+V2 0 nn DC {Ed/2}
+RSW1 p d1 0.01
+X1 d1 gg1 a MOSFET
+RG1 g1 gg1 10
+X2 a gg2 s2 MOSFET
+RSW2 s2 nn 0.01
+RG2 g2 gg2 10
+VG1 g1 a DC 0 PULSE(0 12 {TD} 50n 50n {0.5/f-2*TD} {1/f})
+VG2 g2 s2 DC 0 PULSE(0 12 {0.5/f+TD} 50n 50n {0.5/f-2*TD} {1/f})
+R1 a x 10
+L1 x 0 20m
+* Snubber RC 22 ohm + 2,2 nF pada setiap sakelar: memperhalus perubahan tegangan saat komutasi
+RN1 d1 sn1 22
+CN1 sn1 a 2.2n
+RN2 a sn2 22
+CN2 sn2 s2 2.2n
+* Opsi simulasi: metode Gear dan toleransi yang dilonggarkan agar simulasi stabil saat komutasi
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10 itl4=200 reltol=2e-3
+.tran 1u 60m
+.end

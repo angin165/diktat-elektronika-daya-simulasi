@@ -1,0 +1,41 @@
+* Inverter satu fasa cabang tengah (center-tap), gelombang kotak, beban RL (Gambar VIII.7)
+* File: inv_cabang_tengah.cir (pasangan dari inv_cabang_tengah.sch)
+* Diktat Elektronika Daya - Bab 8
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+*   Ed : tegangan sumber DC (V);  f : frekuensi keluaran (Hz);  TD : waktu mati S1-S2 (s)
+.param Ed=200 f=50 TD=1u
+.include mosfet.lib
+V1 ct 0 DC {Ed}
+* Trafo: dua belitan primer N1 (seri, cabang tengah ct ke Ed) dan belitan sekunder N2, N1:N2 = 1:1
+* induktansi setiap belitan 10 H (arus magnetisasi kecil), kopling 0,99999
+LP1 d1 ct 10
+LP2 ct d2 10
+LS 0 vo 10
+K1 LP1 LP2 0.99999
+K2 LP1 LS 0.99999
+K3 LP2 LS 0.99999
+* Sakelar S1, S2: MOSFET, pin D G S (dioda antiparalel = dioda body MOSFET)
+X1 d1 gg1 s1 MOSFET
+X2 d2 gg2 s2 MOSFET
+* RSW1, RSW2 = resistor 0,01 ohm untuk membaca arus sakelar (termasuk arus dioda body)
+RSW1 s1 0 0.01
+RSW2 s2 0 0.01
+* RG1, RG2 = resistor gate 10 ohm
+RG1 g1 gg1 10
+RG2 g2 gg2 10
+* Snubber RC 10 ohm + 1 uF pada setiap sakelar (menyerap energi induktansi bocor trafo saat komutasi)
+RN1 d1 n1 10
+CN1 n1 s1 1u
+RN2 d2 n2 10
+CN2 n2 s2 1u
+VG1 g1 s1 DC 0 PULSE(0 12 {TD} 50n 50n {0.5/f-2*TD} {1/f})
+VG2 g2 s2 DC 0 PULSE(0 12 {0.5/f+TD} 50n 50n {0.5/f-2*TD} {1/f})
+* Beban RL
+R1 vo x 10
+L1 x 0 20m
+* Opsi simulasi: metode Gear dan toleransi yang dilonggarkan agar simulasi stabil saat komutasi
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10 itl4=200 reltol=2e-3
+.tran 1u 60m
+.end

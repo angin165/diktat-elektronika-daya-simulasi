@@ -1,0 +1,57 @@
+* PWM pada inverter tiga fasa, beban RL hubung bintang (Gambar VIII.22)
+* File: inv_pwm_tiga_fasa.cir (pasangan dari inv_pwm_tiga_fasa.sch)
+* Diktat Elektronika Daya - Bab 8
+* (c) 2026 Arwindra Rizqiawan - lisensi CC BY-NC 4.0
+* https://creativecommons.org/licenses/by-nc/4.0/
+*
+.param Ed=200 f=50 ma=0.8 mf=15 TD=1u
+.include mosfet.lib
+* X1/X2, X3/X4, X5/X6 = sakelar S1/S2, S3/S4, S5/S6 pada lengan u, v, w (Gambar VIII.13)
+* Setiap MOSFET: pin D G S, dioda antiparalel = dioda body MOSFET; RG = resistor gate 10 ohm
+V1 p 0 DC {Ed/2}
+V2 0 nn DC {Ed/2}
+X1 p gg1 u MOSFET
+RG1 g1 gg1 10
+X2 u gg2 nn MOSFET
+RG2 g2 gg2 10
+X3 p gg3 v MOSFET
+RG3 g3 gg3 10
+X4 v gg4 nn MOSFET
+RG4 g4 gg4 10
+X5 p gg5 w MOSFET
+RG5 g5 gg5 10
+X6 w gg6 nn MOSFET
+RG6 g6 gg6 10
+VRU ru 0 DC 0 sin(0 {ma} {f} 0 0 0)
+VRV rv 0 DC 0 sin(0 {ma} {f} 0 0 -120)
+VRW rw 0 DC 0 sin(0 {ma} {f} 0 0 120)
+BTRI tri 0 V = 2/pi*asin(sin(2*pi*{mf*f}*time))
+BG1 g1 u V = 12*u(v(ru)-v(tri)-{4*mf*f*TD})
+BG2 g2 nn V = 12*u(v(tri)-v(ru)-{4*mf*f*TD})
+BG3 g3 v V = 12*u(v(rv)-v(tri)-{4*mf*f*TD})
+BG4 g4 nn V = 12*u(v(tri)-v(rv)-{4*mf*f*TD})
+BG5 g5 w V = 12*u(v(rw)-v(tri)-{4*mf*f*TD})
+BG6 g6 nn V = 12*u(v(tri)-v(rw)-{4*mf*f*TD})
+RU u xu 10
+LU xu n 20m
+RV v xv 10
+LV xv n 20m
+RW w xw 10
+LW xw n 20m
+* Snubber RC 22 ohm + 2,2 nF pada setiap sakelar: memperhalus perubahan tegangan saat komutasi
+RN1 p sn1 22
+CN1 sn1 u 2.2n
+RN2 u sn2 22
+CN2 sn2 nn 2.2n
+RN3 p sn3 22
+CN3 sn3 v 2.2n
+RN4 v sn4 22
+CN4 sn4 nn 2.2n
+RN5 p sn5 22
+CN5 sn5 w 2.2n
+RN6 w sn6 22
+CN6 sn6 nn 2.2n
+* Opsi simulasi: metode Gear dan toleransi yang dilonggarkan agar simulasi stabil saat komutasi
+.options method=gear maxord=2 abstol=1e-9 vntol=1e-5 gmin=1e-10 itl4=200 reltol=2e-3
+.tran 1u 60m
+.end
